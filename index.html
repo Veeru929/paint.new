@@ -1,1 +1,86 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><link rel="icon" href="/favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/><title>Classic Paint Web</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Classic Paint Web — A familiar canvas, in your browser</title>
+    <meta
+      name="description"
+      content="A local-first Paint-style image editor with brushes, shapes, text, multi-page PDF and offline OCR. Use it in your browser or install the portable Windows app."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/landing.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="nav">
+        <a class="brand" href="/">
+          <img src="/favicon-32.png" alt="" width="22" height="22" />
+          <span>Classic Paint Web</span>
+        </a>
+        <a
+          class="nav-link"
+          href="https://github.com/Veeru929/paint.new"
+          target="_blank"
+          rel="noreferrer"
+          >GitHub</a
+        >
+      </header>
+
+      <main>
+        <section class="hero">
+          <p class="eyebrow">Local-first · nothing is uploaded</p>
+          <h1>A familiar canvas,<br />right in your browser.</h1>
+          <p class="lede">
+            Brushes, shapes, text, selections and multi-page PDF editing, with
+            offline OCR when you need it. Open a tab and start drawing, or take
+            the Windows app — your files stay on your device either way.
+          </p>
+
+          <div class="actions">
+            <a class="btn btn-dark" href="/app.html">Use in browser</a>
+            <a
+              class="btn btn-blue"
+              href="/downloads/Classic-Paint-Web-0.1.0-portable.exe"
+              download
+              >Install for Windows</a
+            >
+          </div>
+          <p class="hint">Portable .exe · 72 MB · Windows 10 &amp; 11 · no setup</p>
+        </section>
+
+        <section class="features">
+          <article>
+            <h2>Private by default</h2>
+            <p>
+              Images and PDFs are read, rendered and edited on your machine.
+              Nothing is sent to a server.
+            </p>
+          </article>
+          <article>
+            <h2>The tools you know</h2>
+            <p>
+              A classic ribbon with palette, pencil, eraser, fills, shapes,
+              text, crop and a bounded undo history.
+            </p>
+          </article>
+          <article>
+            <h2>Beyond simple paint</h2>
+            <p>
+              Multi-page PDFs, TIFF import, and local Tesseract OCR with
+              editable text replacement.
+            </p>
+          </article>
+        </section>
+      </main>
+
+      <footer>
+        <span>Classic Paint Web 0.1.0</span>
+        <span>Works offline once loaded.</span>
+      </footer>
+    </div>
+  </body>
+</html>

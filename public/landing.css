@@ -1,0 +1,247 @@
+:root {
+  --ink: #0b0b0d;
+  --muted: #5b6472;
+  --faint: #8b93a1;
+  --line: #e9e9ee;
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fdfdfe;
+  color: var(--ink);
+  font-family: "Inter", ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 560px;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 28% 0%, rgba(37, 99, 235, 0.09), transparent 70%),
+    radial-gradient(55% 65% at 76% 6%, rgba(168, 85, 247, 0.09), transparent 72%);
+}
+
+.page {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* Header */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+}
+
+.brand img {
+  display: block;
+  border-radius: 5px;
+}
+
+.nav-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.nav-link:hover {
+  color: var(--ink);
+}
+
+/* Hero */
+.hero {
+  padding: 88px 0 84px;
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin: 0 0 22px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(40px, 6.4vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.038em;
+  font-weight: 650;
+}
+
+.lede {
+  margin: 24px auto 0;
+  max-width: 580px;
+  font-size: 17.5px;
+  line-height: 1.62;
+  color: var(--muted);
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 38px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  will-change: transform;
+}
+
+.btn-dark {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(11, 11, 13, 0.18);
+}
+
+.btn-dark:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px -8px rgba(11, 11, 13, 0.55);
+}
+
+.btn-blue {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.28);
+}
+
+.btn-blue:hover {
+  background: var(--blue-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.75);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.hint {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+/* Features */
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+  border-top: 1px solid var(--line);
+  padding: 44px 0 72px;
+}
+
+.features h2 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.features p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--muted);
+}
+
+/* Footer */
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 26px 0 44px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+@media (max-width: 720px) {
+  .hero {
+    padding: 64px 0 60px;
+  }
+
+  .lede {
+    font-size: 16.5px;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding-bottom: 56px;
+  }
+
+  .btn {
+    flex: 1 1 220px;
+  }
+
+  footer {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:hover {
+    transform: none;
+  }
+}

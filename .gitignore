@@ -4,3 +4,5 @@ dist/
 .env
 .env.*
 .freebuff/
+release/
+public/downloads/
