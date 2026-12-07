@@ -12,7 +12,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b --pretty",
     "start": "electron .",
-    "build:win": "npm run build && electron-builder --win nsis"
+    "build:win": "npm run build && electron-builder --win nsis",
+    "build:installer": "npm run build && electron-builder --dir && node scripts/build-installer.mjs"
   },
   "dependencies": {
     "gifenc": "^1.0.3",
