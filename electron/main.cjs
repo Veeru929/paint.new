@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell } = require("electron");
+const { app, BrowserWindow, Menu, shell, ipcMain } = require("electron");
 const path = require("node:path");
 const http = require("node:http");
 const fs = require("node:fs");
@@ -56,6 +56,22 @@ function createServer() {
 }
 
 let server;
+let mainWindow = null;
+let pendingFile = null;
+
+/** The image Windows passed via "Open with", double-click or the command line. */
+function fileFromArgv(argv) {
+  const args = argv.slice(app.isPackaged ? 1 : 2);
+  for (const arg of args) {
+    if (!arg || arg.startsWith("-")) continue;
+    try {
+      if (fs.statSync(arg).isFile()) return path.resolve(arg);
+    } catch {
+      /* not a path */
+    }
+  }
+  return null;
+}
 
 async function createWindow(origin) {
   const icon = path.join(app.getAppPath(), "dist", "favicon-192.png");
@@ -69,6 +85,7 @@ async function createWindow(origin) {
     icon: fs.existsSync(icon) ? icon : undefined,
     autoHideMenuBar: false,
     webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -89,7 +106,16 @@ function buildMenu() {
     Menu.buildFromTemplate([
       {
         label: "File",
-        submenu: [{ role: "reload" }, { type: "separator" }, { role: "quit" }],
+        submenu: [
+          {
+            label: "Open…",
+            accelerator: "CmdOrCtrl+O",
+            click: () => mainWindow?.webContents.send("desktop:choose-file"),
+          },
+          { role: "reload" },
+          { type: "separator" },
+          { role: "quit" },
+        ],
       },
       {
         label: "View",
@@ -106,14 +132,30 @@ function buildMenu() {
   );
 }
 
+ipcMain.handle("desktop:take-file", () => {
+  const file = pendingFile;
+  pendingFile = null;
+  return file;
+});
+
+ipcMain.handle("desktop:read-file", async (_event, filePath) => {
+  if (typeof filePath !== "string") throw new Error("No file path");
+  const resolved = path.resolve(filePath);
+  const data = await fsp.readFile(resolved);
+  return { name: path.basename(resolved), data };
+});
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    const [win] = BrowserWindow.getAllWindows();
-    if (win) {
-      if (win.isMinimized()) win.restore();
-      win.focus();
+  pendingFile = fileFromArgv(process.argv);
+
+  app.on("second-instance", (_event, argv) => {
+    const file = fileFromArgv(argv);
+    if (file && mainWindow) mainWindow.webContents.send("desktop:open-file", file);
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
     }
   });
 
@@ -121,10 +163,10 @@ if (!app.requestSingleInstanceLock()) {
     server = await createServer();
     const { port } = server.address();
     buildMenu();
-    await createWindow(`http://127.0.0.1:${port}/`);
+    mainWindow = await createWindow(`http://127.0.0.1:${port}/`);
     app.on("activate", async () => {
       if (BrowserWindow.getAllWindows().length === 0) {
-        await createWindow(`http://127.0.0.1:${port}/`);
+        mainWindow = await createWindow(`http://127.0.0.1:${port}/`);
       }
     });
   });

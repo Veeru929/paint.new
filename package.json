@@ -12,7 +12,7 @@
     "test": "vitest run",
     "typecheck": "tsc -b --pretty",
     "start": "electron .",
-    "build:win": "npm run build && electron-builder --win portable"
+    "build:win": "npm run build && electron-builder --win nsis"
   },
   "dependencies": {
     "gifenc": "^1.0.3",
@@ -48,14 +48,34 @@
       "!node_modules/**/*",
       "!dist/downloads/**"
     ],
+    "fileAssociations": [
+      {
+        "ext": ["png", "jpg", "jpeg", "bmp", "gif", "webp", "tif", "tiff"],
+        "name": "Image",
+        "description": "Image file",
+        "role": "Editor",
+        "icon": "build/icon.ico"
+      }
+    ],
     "win": {
       "target": [
-        "portable"
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
       ],
       "icon": "build/icon.ico"
     },
-    "portable": {
-      "artifactName": "Classic-Paint-Web-${version}-portable.exe"
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Classic Paint Web",
+      "artifactName": "Classic-Paint-Web-Setup-${version}.exe",
+      "runAfterFinish": true
     }
   }
 }

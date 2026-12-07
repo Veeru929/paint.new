@@ -160,6 +160,21 @@ export default function App() {
   const selectAll=()=>{setSelection({x:0,y:0,w:dims.w,h:dims.h});setSelectionActive(true);};
   const invertSelection=()=>{if(!selectionActive||!selection){setMessage('Select an area before inverting.');return;}const mask=new Uint8Array(dims.w*dims.h);for(let y=0;y<dims.h;y++)for(let x=0;x<dims.w;x++){const inBox=x>=selection.x&&x<selection.x+selection.w&&y>=selection.y&&y<selection.y+selection.h,wasSelected=inBox?(!selection.mask||selection.mask[(y-selection.y)*selection.w+(x-selection.x)]===1):false;mask[y*dims.w+x]=wasSelected?0:1;}setSelection({x:0,y:0,w:dims.w,h:dims.h,mask});setSelectionActive(true);setMessage('Selection inverted');};
   const closeDoc=()=>{if(dirty&&!confirm('Discard unsaved changes?'))return;setupBlank(900,600);};
+  const openFileRef=useRef(openFile);
+  useEffect(()=>{openFileRef.current=openFile;});
+  useEffect(()=>{ // open images handed over by the desktop app (installer file associations)
+    const api=(window as unknown as {paintDesktop?:{
+      takeInitialFile:()=>Promise<string|null>;
+      readFile:(p:string)=>Promise<{name:string;data:Uint8Array}>;
+      onOpenFile:(cb:(p:string)=>void)=>void;
+      onChooseFile:(cb:()=>void)=>void;
+    }}).paintDesktop;
+    if(!api)return;
+    const open=async(p:string)=>{try{const {name,data}=await api.readFile(p);const ext=(name.split('.').pop()||'').toLowerCase();const type=ext==='pdf'?'application/pdf':ext==='png'?'image/png':ext==='jpg'||ext==='jpeg'?'image/jpeg':ext==='webp'?'image/webp':ext==='gif'?'image/gif':ext==='bmp'?'image/bmp':ext==='tif'||ext==='tiff'?'image/tiff':'';openFileRef.current(new File([data as BlobPart],name,{type}));}catch(e){alert(e instanceof Error?`Could not open this file: ${e.message}`:'Could not open this file.');}};
+    api.onOpenFile(p=>{void open(p);});
+    api.onChooseFile(()=>fileRef.current?.click());
+    void api.takeInitialFile().then(p=>{if(p)void open(p);});
+  },[]);
   useEffect(()=>{setupBlank(900,600);},[]); // initialize once
   useEffect(()=>()=>{try{ocrWorker.current?.terminate();}catch{};try{pdfRef.current?.source?.destroy();}catch{}},[]);
   useEffect(()=>{const handler=(e:KeyboardEvent)=>{const target=e.target as HTMLElement;const typing=target?.tagName==='INPUT'||target?.tagName==='TEXTAREA'||target?.isContentEditable;if(typing)return;
