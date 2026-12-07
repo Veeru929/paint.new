@@ -1,6 +1,6 @@
 {
-  "name": "Classic Paint Web",
-  "short_name": "Paint",
+  "name": "PaintNew",
+  "short_name": "PaintNew",
   "description": "A free, local-first Paint-style image editor in your browser.",
   "start_url": "/app.html",
   "display": "standalone",
