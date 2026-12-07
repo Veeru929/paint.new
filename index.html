@@ -3,37 +3,106 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Classic Paint Web — A familiar canvas, in your browser</title>
+
+    <title>Classic Paint Web — Free Paint-style Image Editor in Your Browser</title>
     <meta
       name="description"
-      content="A local-first Paint-style image editor with brushes, shapes, text, multi-page PDF and offline OCR. Use it in your browser or install the portable Windows app."
+      content="A free, local-first Paint-style image editor that runs in your browser. Brushes, shapes, text, multi-page PDF editing and offline OCR. Nothing is uploaded."
     />
+    <link rel="canonical" href="https://paintnew.netlify.app/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="author" content="Veeru929" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Classic Paint Web" />
+    <meta property="og:url" content="https://paintnew.netlify.app/" />
+    <meta
+      property="og:title"
+      content="Classic Paint Web — a familiar canvas, right in your browser"
+    />
+    <meta
+      property="og:description"
+      content="Free Paint-style image editor with brushes, shapes, text, multi-page PDF editing and offline OCR. Everything stays on your device."
+    />
+    <meta property="og:image" content="https://paintnew.netlify.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Classic Paint Web palette and brush logo" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Classic Paint Web — a familiar canvas, right in your browser"
+    />
+    <meta
+      name="twitter:description"
+      content="Free Paint-style image editor with brushes, shapes, text, multi-page PDF editing and offline OCR. Nothing is uploaded."
+    />
+    <meta name="twitter:image" content="https://paintnew.netlify.app/og-image.png" />
+
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="stylesheet" href="/landing.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Classic Paint Web",
+        "url": "https://paintnew.netlify.app/",
+        "applicationCategory": "DesignApplication",
+        "applicationSubCategory": "Image editor",
+        "operatingSystem": "Web browser, Windows 10, Windows 11",
+        "description": "A free, local-first Paint-style image editor with brushes, shapes, text, multi-page PDF editing and offline OCR. Files are edited on the device and never uploaded.",
+        "image": "https://paintnew.netlify.app/og-image.png",
+        "softwareVersion": "0.1.0",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "downloadUrl": "https://paintnew.netlify.app/downloads/Classic-Paint-Web-0.1.0-portable.exe",
+        "sameAs": ["https://github.com/Veeru929/paint.new"],
+        "author": {
+          "@type": "Person",
+          "name": "Veeru929",
+          "url": "https://github.com/Veeru929"
+        }
+      }
+    </script>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <div class="page">
       <header class="nav">
         <a class="brand" href="/">
           <img src="/favicon-32.png" alt="" width="22" height="22" />
           <span>Classic Paint Web</span>
         </a>
-        <a
-          class="nav-link"
-          href="https://github.com/Veeru929/paint.new"
-          target="_blank"
-          rel="noreferrer"
-          >GitHub</a
-        >
+        <nav aria-label="Primary">
+          <a
+            class="nav-link"
+            href="https://github.com/Veeru929/paint.new"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub</a
+          >
+        </nav>
       </header>
 
-      <main>
-        <section class="hero">
+      <main id="main">
+        <section class="hero" aria-labelledby="hero-title">
           <p class="eyebrow">Local-first · nothing is uploaded</p>
-          <h1>A familiar canvas,<br />right in your browser.</h1>
+          <h1 id="hero-title">A familiar canvas,<br />right in your browser.</h1>
           <p class="lede">
             Brushes, shapes, text, selections and multi-page PDF editing, with
             offline OCR when you need it. Open a tab and start drawing, or take
@@ -52,7 +121,7 @@
           <p class="hint">Portable .exe · 72 MB · Windows 10 &amp; 11 · no setup</p>
         </section>
 
-        <section class="features">
+        <section class="features" aria-label="What Classic Paint Web includes">
           <article>
             <h2>Private by default</h2>
             <p>

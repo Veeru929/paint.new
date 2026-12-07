@@ -1,0 +1,22 @@
+{
+  "name": "Classic Paint Web",
+  "short_name": "Paint",
+  "description": "A free, local-first Paint-style image editor in your browser.",
+  "start_url": "/app.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b0b0d",
+  "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
