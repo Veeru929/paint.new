@@ -44,6 +44,4 @@ The repository was empty when work began. No reference screenshot or exact Windo
 
 Released under the [MIT license](LICENSE). `npm audit --omit=dev` reports no advisories at this checkpoint.
 
-## Code signing
-
-Windows installers are built by `.github/workflows/windows-installer.yml` on GitHub-hosted runners. Code signing is provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) once the project is approved; until then installers are unsigned. The signing policy (build steps, roles, privacy) is published at <https://paintnew.netlify.app/code-signing.html>.
+Windows installers are built by `.github/workflows/windows-installer.yml` on GitHub-hosted runners.
