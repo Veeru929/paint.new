@@ -1,0 +1,8 @@
+/downloads/Classic-Paint-Web-Setup-0.1.0.exe
+  Content-Disposition: attachment; filename="Classic-Paint-Web-Setup-0.1.0.exe"
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/SHA256SUMS.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
