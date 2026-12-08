@@ -8,7 +8,7 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "node scripts/repair-app-syntax.mjs && vite build",
     "test": "vitest run",
     "typecheck": "tsc -b --pretty",
     "start": "electron .",
