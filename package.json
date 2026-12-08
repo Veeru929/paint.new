@@ -16,7 +16,6 @@
     "build:installer": "npm run build && electron-builder --dir && node scripts/build-installer.mjs"
   },
   "dependencies": {
-    "@rollup/rollup-win32-x64-msvc": "^4.70.1",
     "gifenc": "^1.0.3",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
