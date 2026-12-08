@@ -7646,7 +7646,7 @@ export default function App() {
 
 
 
-  const [zoom,setZoom] = useState(100),[canvasAlign,setCanvasAlign]=useState<'left'|'center'|'right'>('left'), [primary,setPrimary] = useState('#000000'), [secondary,setSecondary] = useState('#ffffff'),[activeColor,setActiveColor]=useState<'primary'|'secondary'>('primary');
+  const [zoom,setZoom] = useState(100),[canvasAlign,setCanvasAlign]=useState<'left'|'center'|'right'>('left'),[pan,setPan] = useState({x:0,y:0}), [primary,setPrimary] = useState('#000000'), [secondary,setSecondary] = useState('#ffffff'),[activeColor,setActiveColor]=useState<'primary'|'secondary'>('primary');
 
 
 
@@ -33854,7 +33854,7 @@ export default function App() {
 
 
 
-    if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){(async()=>{try{setPdfBusy(true);const pdfEngine=await import('./engine/pdf');let session;let password='';try{session=await pdfEngine.loadPdf(f);pdfRef.current=session;}catch(e:any){if(e.code==='invalid_password'||e.message?.includes('Password')){password=prompt('This PDF is password protected. Enter the password:');if(!password) {setPdfBusy(false);return;}session=await pdfEngine.loadPdf(f,password);pdfRef.current=session;}else{throw e;}}try{void pdfRef.current?.source?.destroy();}catch{}pdfRef.current=session;pdfHistories.current.clear();setPdfPage(1);setPdfPageCount(session.pageCount);const data=await pdfEngine.renderPdfPage(session,1);const c=canvasRef.current;if(!c)return;c.width=data.width;c.height=data.height;c.getContext('2d')!.putImageData(data,0,0);setDims({w:c.width,h:c.height});setFileName(session.name ?? 'Untitled');setFormat('application/pdf');setDirty(false);setSelection(null);setSelectionActive(false);history.current=new History(20);pdfHistories.current.set(1,history.current);setMessage(`Opened PDF · ${session.pageCount} pages`);}catch(e){alert(e instanceof Error?`Could not open PDF: ${e.message}`:'Could not open PDF.');}finally{setPdfBusy(false);}})();return;}
+    if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){(async()=>{try{setPdfBusy(true);const pdfEngine=await import('./engine/pdf');let session;let password='';try{session=await pdfEngine.loadPdf(f);pdfRef.current=session;}catch(e:any){if(e.code==='invalid_password'||e.message?.includes('Password')){password=prompt('This PDF is password protected. Enter the password:');if(!password) {setPdfBusy(false);return;}session=await pdfEngine.loadPdf(f,password);pdfRef.current=session;}else{throw e;}}try{void pdfRef.current?.source?.destroy();}catch{}pdfRef.current=session;pdfHistories.current.clear();setPdfPage(1);setPdfPageCount(session.pageCount);const data=await pdfEngine.renderPdfPage(session,1);const c=canvasRef.current;if(!c)return;c.width=data.width;c.height=data.height;c.getContext('2d')!.putImageData(data,0,0);setDims({w:c.width,h:c.height});drawOverlay();setFileName(session.name ?? 'Untitled');setFormat('application/pdf');setDirty(false);setSelection(null);setSelectionActive(false);history.current=new History(20);pdfHistories.current.set(1,history.current);setMessage(`Opened PDF · ${session.pageCount} pages`);}catch(e){alert(e instanceof Error?`Could not open PDF: ${e.message}`:'Could not open PDF.');}finally{setPdfBusy(false);}})();return;}
 
 
 
@@ -48598,6 +48598,17 @@ export default function App() {
 
   useEffect(()=>()=>{try{ocrWorker.current?.terminate();pdfRef.current?.source?.destroy();}catch{}},[]);
 
+  // Close right-click menu when clicking outside
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (cutCopyPasteMenu && !(e.target as HTMLElement)?.closest('.paste-menu')) {
+        setCutCopyPasteMenu(null)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [cutCopyPasteMenu])
+
 
 
 
@@ -62799,9 +62810,24 @@ export default function App() {
             onClick={() => setActiveFileId(file.id)}
           >{file.name}</button>
         ))}
+        <button
+          key="new-tab"
+          className="tabbar-item"
+          onClick={() => {
+            const newFile = {
+              id: Date.now().toString(),
+              name: `Untitled ${openFiles.length + 1}`,
+              file: null,
+              zoom: 12.5,
+            }
+            setOpenFiles((prev) => [...prev, newFile])
+            setActiveFileId(newFile.id)
+          }}
+          title="New file"
+        >+</button>
       </div>
     ) : null}
-    <canvas ref={canvasRef} className="document-canvas" style={{width:dims.w*zoom/100,height:dims.h*zoom/100}} />
+    <canvas ref={canvasRef} className="document-canvas" style={{width:dims.w*zoom/100,height:dims.h*zoom/100}} onWheel={(e) => { e.preventDefault(); setZoom(v => Math.max(12.5, Math.min(400, v + (e.deltaY < 0 ? 25 : -25)))); }} onDoubleClick={(e) => { if (e.button === 0) { setZoom(100); setPan({x:0,y:0}); } }} />
   </div>
 
 
