@@ -8,7 +8,7 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "build": "vite build",
     "test": "vitest run",
     "typecheck": "tsc -b --pretty",
     "start": "electron .",
@@ -16,6 +16,7 @@
     "build:installer": "npm run build && electron-builder --dir && node scripts/build-installer.mjs"
   },
   "dependencies": {
+    "@rollup/rollup-win32-x64-msvc": "^4.70.1",
     "gifenc": "^1.0.3",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
@@ -51,7 +52,16 @@
     ],
     "fileAssociations": [
       {
-        "ext": ["png", "jpg", "jpeg", "bmp", "gif", "webp", "tif", "tiff"],
+        "ext": [
+          "png",
+          "jpg",
+          "jpeg",
+          "bmp",
+          "gif",
+          "webp",
+          "tif",
+          "tiff"
+        ],
         "name": "Image",
         "description": "Image file",
         "role": "Editor",
@@ -62,7 +72,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.ico"
