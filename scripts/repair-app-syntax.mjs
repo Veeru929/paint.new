@@ -1,15 +1,10 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+// Previously patched a malformed ending of src/App.tsx before builds.
+// App.tsx is now valid TSX, so this script only verifies it is not corrupted
+// (e.g. padded with thousands of blank lines) and otherwise does nothing.
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const appPath = resolve(process.cwd(), 'src/App.tsx');
-const source = readFileSync(appPath, 'utf8');
-const brokenEnding = '// @ts-ignore\n}';
-const fixedEnding = '// @ts-ignore\n} finally {}\n}\n';
-
-if (source.endsWith(brokenEnding)) {
-  // The final brace is being consumed as the body of an unmatched try.
-  // Close that try and then close the App component so Vite/esbuild can parse it.
-  writeFileSync(appPath, `${source.slice(0, -brokenEnding.length)}${fixedEnding}`);
-} else if (!source.endsWith(fixedEnding)) {
-  throw new Error('Unexpected src/App.tsx ending; refusing to modify the file.');
+const source = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+if (/\n{50,}/.test(source)) {
+  console.warn('Warning: src/App.tsx contains long runs of blank lines; it may have been corrupted by an editor.');
 }
