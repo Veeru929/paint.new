@@ -22,14 +22,24 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Package NSIS installer
-        run: npx electron-builder --win nsis --publish never
+      # --dir packs the app into release/win-unpacked without electron-builder's
+      # own NSIS target, which aborts with "VIProductVersion already defined".
+      - name: Pack app
+        run: npx electron-builder --dir --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+
+      - name: Compile installer
+        run: node scripts/build-installer.mjs
+        env:
+          NSISDIR: C:\Program Files (x86)\NSIS
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
           name: Classic-Paint-Web-Setup
-          path: release/*.exe
+          path: release/Classic-Paint-Web-Setup-*.exe
           if-no-files-found: error
