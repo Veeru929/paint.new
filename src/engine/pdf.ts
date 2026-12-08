@@ -6,9 +6,9 @@ import type { Snapshot } from './raster';
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 export type PdfSession = { name:string; bytes:Uint8Array; source:any; pageCount:number; edited:Map<number,Snapshot>; sizes:{width:number;height:number}[] };
 
-export async function loadPdf(file:File):Promise<PdfSession>{
+export async function loadPdf(file:File,password?:string):Promise<PdfSession>{
   const bytes=new Uint8Array(await file.arrayBuffer());
-  const source=await pdfjs.getDocument({data:bytes.slice()}).promise;
+  const source=await pdfjs.getDocument({data:bytes.slice(),password:password||undefined}).promise;
   const sizes:{width:number;height:number}[]=[];
   for(let i=1;i<=source.numPages;i++){const page=await source.getPage(i);const v=page.getViewport({scale:1});sizes.push({width:v.width,height:v.height});page.cleanup();}
   return {name:file.name.replace(/\.pdf$/i,''),bytes,source,pageCount:source.numPages,edited:new Map(),sizes};
