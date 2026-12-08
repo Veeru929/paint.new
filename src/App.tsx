@@ -67739,5 +67739,4 @@ export default function App() {
 
 
 
-// @ts-ignore
 }
