@@ -6824,7 +6824,10 @@ export default function App() {
 
 
 
-  const [tool,setTool] = useState<Tool>('pencil'), [tab,setTab] = useState<'Home'|'View'|'Text'>('Home');
+  const [tool,setTool] = useState<Tool>('pencil'),
+  [tab,setTab] = useState<'Home'|'View'|'Text'>('Home'),
+  [openFiles,setOpenFiles] = useState<Array<{id:string,name:string,file:File|null,zoom:number}>>([]),
+  [activeFileId,setActiveFileId] = useState<string>('');
 
 
 
@@ -62786,10 +62789,20 @@ export default function App() {
 
 
 
-
-
-
-          <canvas ref={canvasRef} className="document-canvas" style={{width:dims.w*zoom/100,height:dims.h*zoom/100}} />
+  <div className="canvas-with-tabs">
+    {openFiles.length > 0 ? (
+      <div className="tabbar">
+        {openFiles.map((file, index) => (
+          <button
+            key={file.id}
+            className={file.id === activeFileId ? 'tabbar-item active' : 'tabbar-item'}
+            onClick={() => setActiveFileId(file.id)}
+          >{file.name}</button>
+        ))}
+      </div>
+    ) : null}
+    <canvas ref={canvasRef} className="document-canvas" style={{width:dims.w*zoom/100,height:dims.h*zoom/100}} />
+  </div>
 
 
 
