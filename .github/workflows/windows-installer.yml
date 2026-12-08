@@ -27,26 +27,35 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
-      # Only runs once a code-signing certificate is added to the repo secrets.
-      # Signing is what stops Chrome's "isn't commonly downloaded" warning and
-      # Smart App Control blocking the installer.
-      - name: Sign installer (optional)
-        if: ${{ secrets.WINDOWS_CERT_PFX_BASE64 != '' }}
-        shell: pwsh
-        run: |
-          $pfx = Join-Path $env:RUNNER_TEMP 'cert.pfx'
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String('${{ secrets.WINDOWS_CERT_PFX_BASE64 }}'))
-          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
-            Sort-Object FullName -Descending | Select-Object -First 1
-          if (-not $signtool) { throw 'signtool.exe not found' }
-          Get-ChildItem release\*.exe | ForEach-Object {
-            & $signtool.FullName sign /fd SHA256 /f $pfx /p '${{ secrets.WINDOWS_CERT_PASSWORD }}' /tr http://timestamp.digicert.com /td SHA256 $_.FullName
-            if ($LASTEXITCODE -ne 0) { throw "Signing failed for $($_.Name)" }
-          }
+      - name: Upload unsigned installer
+        id: upload-unsigned-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: release/*.exe
+          if-no-files-found: error
+
+      # SignPath Foundation code signing. Inactive until the project is approved
+      # and the SIGNPATH_API_TOKEN secret plus SIGNPATH_ORGANIZATION_ID variable
+      # exist. Signing is what stops Chrome's "isn't commonly downloaded" warning
+      # and Windows Smart App Control blocking the installer.
+      - name: Submit signing request to SignPath
+        id: signpath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'classic-paint-web' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'installer' }}
+          github-artifact-id: ${{ steps.upload-unsigned-artifact.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: release/signed
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
           name: Classic-Paint-Web-Setup
-          path: release/*.exe
+          path: release/**/*.exe
           if-no-files-found: error

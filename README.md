@@ -42,4 +42,8 @@ Complete Windows Paint parity (exact brush/shape behavior, selection edge cases,
 
 The repository was empty when work began. No reference screenshot or exact Windows 10 Paint release was provided, so the UI is an independent approximation—not a verified pixel match. No proprietary Microsoft Paint source or assets are included. Images and PDFs are read, rendered and edited locally in the browser; OCR language/worker assets can be fetched by Tesseract.js, but document content is passed to the local OCR worker rather than a cloud API.
 
-An open-source license has not been selected on behalf of the owner. Add a LICENSE and review all dependency licenses before public release. `npm audit --omit=dev` reports no advisories at this checkpoint.
+Released under the [MIT license](LICENSE). `npm audit --omit=dev` reports no advisories at this checkpoint.
+
+## Code signing
+
+Windows installers are built by `.github/workflows/windows-installer.yml` on GitHub-hosted runners. Code signing is provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) once the project is approved; until then installers are unsigned. The signing policy (build steps, roles, privacy) is published at <https://paintnew.netlify.app/code-signing.html>.
