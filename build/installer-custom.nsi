@@ -6,7 +6,7 @@ Unicode true
 !include "LogicLib.nsh"
 
 !define APP_NAME "Classic Paint Web"
-!define APP_VERSION "0.1.0"
+!define APP_VERSION "0.2.0"
 !define APP_PUBLISHER "Veeru929"
 !define APP_EXE "Classic Paint Web.exe"
 !define APP_KEY "Software\Veeru929\ClassicPaintWeb"
@@ -22,7 +22,7 @@ SetCompressorDictSize 64
 CRCCheck on
 XPStyle on
 
-VIProductVersion "0.1.0.0"
+VIProductVersion "0.2.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "FileDescription" "${APP_NAME} installer"
@@ -70,6 +70,22 @@ Section "Classic Paint Web" SecMain
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\Uninstall ${APP_NAME}.lnk" "$INSTDIR\Uninstall.exe"
   CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
 
+  ; Show the app in the Explorer "Open with" menu for every supported type.
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}" "FriendlyAppName" "${APP_NAME}"
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\DefaultIcon" "" "$INSTDIR\${APP_EXE},0"
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\shell\open\command" "" '"$INSTDIR\${APP_EXE}" "%1"'
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".png" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".jpg" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".jpeg" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".bmp" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".gif" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".webp" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".tif" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".tiff" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".avif" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".ico" ""
+  WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\SupportedTypes" ".pdf" ""
+
   WriteRegStr HKCU "${APP_KEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${APP_KEY}" "Version" "${APP_VERSION}"
   WriteRegStr HKCU "${APP_KEY}\Capabilities" "ApplicationName" "${APP_NAME}"
@@ -84,6 +100,9 @@ Section "Classic Paint Web" SecMain
   !insertmacro RegisterExtension webp
   !insertmacro RegisterExtension tif
   !insertmacro RegisterExtension tiff
+  !insertmacro RegisterExtension avif
+  !insertmacro RegisterExtension ico
+  !insertmacro RegisterExtension pdf
 
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PROG_ID}" "DisplayName" "${APP_NAME}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PROG_ID}" "DisplayVersion" "${APP_VERSION}"
@@ -112,7 +131,11 @@ Section "Uninstall"
   !insertmacro UnregisterExtension webp
   !insertmacro UnregisterExtension tif
   !insertmacro UnregisterExtension tiff
+  !insertmacro UnregisterExtension avif
+  !insertmacro UnregisterExtension ico
+  !insertmacro UnregisterExtension pdf
 
+  DeleteRegKey HKCU "Software\Classes\Applications\${APP_EXE}"
   DeleteRegValue HKCU "Software\RegisteredApplications" "${APP_NAME}"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PROG_ID}"
   DeleteRegKey HKCU "${APP_KEY}"

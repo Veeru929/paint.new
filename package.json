@@ -1,6 +1,6 @@
 {
   "name": "classic-paint-web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Local-first Paint-style raster editor for the browser, packaged as a desktop app.",
   "author": "Veeru929",
@@ -8,7 +8,7 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/repair-app-syntax.mjs && vite build",
+    "build": "vite build",
     "test": "vitest run",
     "typecheck": "tsc -b --pretty",
     "start": "electron .",
@@ -16,6 +16,7 @@
     "build:installer": "npm run build && electron-builder --dir && node scripts/build-installer.mjs"
   },
   "dependencies": {
+    "@pdf-lib/standard-fonts": "^1.0.0",
     "gifenc": "^1.0.3",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
@@ -59,7 +60,10 @@
           "gif",
           "webp",
           "tif",
-          "tiff"
+          "tiff",
+          "avif",
+          "ico",
+          "pdf"
         ],
         "name": "Image",
         "description": "Image file",

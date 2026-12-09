@@ -1,1 +1,1 @@
-93f3c9ee2f020a269a08f9e93d55bfff0f9dc3047cc8897ac8fa94def4742507  Classic-Paint-Web-Setup-0.1.0.exe
+9377cfdcf15439edb79129954691af28d13fd1d0b8656d5c4cf3b43442709d42 *Classic-Paint-Web-Setup-0.2.0.exe

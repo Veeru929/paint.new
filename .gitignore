@@ -5,3 +5,8 @@ dist/
 .env.*
 .freebuff/
 release/
+/freebuff-sites-build/
+
+src/App.tsx.bak
+src/App.tsx.modified
+src/App.tsx.modified2

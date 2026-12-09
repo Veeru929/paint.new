@@ -6826,8 +6826,8 @@ export default function App() {
 
   const [tool,setTool] = useState<Tool>('pencil'),
   [tab,setTab] = useState<'Home'|'View'|'Text'>('Home'),
-  [openFiles,setOpenFiles] = useState<Array<{id:string,name:string,file:File|null,zoom:number}>>([]),
-  [activeFileId,setActiveFileId] = useState<string>('');
+  [docTabs,setDocTabs] = useState<Array<{id:string;name:string;zoom:number;pixels:ImageData|null;dims:{w:number;h:number};pdf:any}>>([{id:'tab-1',name:'Untitled',zoom:100,pixels:null,dims:{w:900,h:600},pdf:null}]),
+  [activeTabId,setActiveTabId] = useState<string>('tab-1');
 
 
 
@@ -14198,7 +14198,7 @@ export default function App() {
 
 
 
-    c.width=w;c.height=h; const ctx=c.getContext('2d'); if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);}
+    c.width=w;c.height=h; const ctx=c.getContext('2d',{willReadFrequently:true}); if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);}
 
 
 
@@ -33854,7 +33854,7 @@ export default function App() {
 
 
 
-    if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){(async()=>{try{setPdfBusy(true);const pdfEngine=await import('./engine/pdf');let session;let password='';try{session=await pdfEngine.loadPdf(f);pdfRef.current=session;}catch(e:any){if(e.code==='invalid_password'||e.message?.includes('Password')){password=prompt('This PDF is password protected. Enter the password:');if(!password) {setPdfBusy(false);return;}session=await pdfEngine.loadPdf(f,password);pdfRef.current=session;}else{throw e;}}try{void pdfRef.current?.source?.destroy();}catch{}pdfRef.current=session;pdfHistories.current.clear();setPdfPage(1);setPdfPageCount(session.pageCount);const data=await pdfEngine.renderPdfPage(session,1);const c=canvasRef.current;if(!c)return;c.width=data.width;c.height=data.height;c.getContext('2d')!.putImageData(data,0,0);setDims({w:c.width,h:c.height});drawOverlay();setFileName(session.name ?? 'Untitled');setFormat('application/pdf');setDirty(false);setSelection(null);setSelectionActive(false);history.current=new History(20);pdfHistories.current.set(1,history.current);setMessage(`Opened PDF · ${session.pageCount} pages`);}catch(e){alert(e instanceof Error?`Could not open PDF: ${e.message}`:'Could not open PDF.');}finally{setPdfBusy(false);}})();return;}
+    if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){(async()=>{try{setPdfBusy(true);setMessage('Opening PDF…');const pdfEngine=await import('./engine/pdf');const previous=pdfRef.current;pdfRef.current=null;if(previous){try{void previous.source?.destroy();}catch{}}const isPasswordError=(e:any)=>e?.name==='PasswordException'||e?.code===1||e?.code===2||/password/i.test(String(e?.message||''));let session:any;try{session=await pdfEngine.loadPdf(f);}catch(e:any){if(!isPasswordError(e))throw e;for(let attempt=0;attempt<3&&!session;attempt++){const entered=window.prompt(attempt===0?'This PDF is password protected. Enter the password:':'That password did not work. Try again:');if(!entered)break;try{session=await pdfEngine.loadPdf(f,entered);}catch(retry:any){if(!isPasswordError(retry))throw retry;}}if(!session){setMessage('PDF not opened: password was cancelled or wrong');return;}}pdfRef.current=session;pdfHistories.current.clear();setPdfPage(1);setPdfPageCount(session.pageCount);const data=await pdfEngine.renderPdfPage(session,1);const c=canvasRef.current;if(!c)return;c.width=data.width;c.height=data.height;c.getContext('2d',{willReadFrequently:true})!.putImageData(data,0,0);setDims({w:c.width,h:c.height});setZoom(100);drawOverlay();setFileName(session.name||'Untitled');setFormat('application/pdf');setDirty(false);setSelection(null);setSelectionActive(false);history.current=new History(20);pdfHistories.current.set(1,history.current);setMessage(`Opened PDF · ${session.pageCount} pages`);}catch(e){alert(e instanceof Error?`Could not open PDF: ${e.message}`:'Could not open PDF.');}finally{setPdfBusy(false);}})();return;}
 
 
 
@@ -34127,7 +34127,7 @@ export default function App() {
 
 
 
-    if(/\.tiff?$/i.test(f.name)){(async()=>{try{const {decodeTiff}=await import('./engine/importers'),image=await decodeTiff(f),c=canvasRef.current;if(!c)return;try{void pdfRef.current?.source?.destroy();}catch{}pdfRef.current=null;setPdfPageCount(0);c.width=image.width;c.height=image.height;c.getContext('2d')!.putImageData(image,0,0);setDims({w:image.width,h:image.height});// fixed: setFileName((f.name||"").replace(/\.tiff?$/i,''));setFormat('image/png');setDirty(false);setSelection(null);setSelectionActive(false);history.current.clear();setMessage(`Opened TIFF ${image.width} × ${image.height}`);}catch(e){alert(e instanceof Error?`Could not open TIFF: ${e.message}`:'Could not open TIFF.');}})();return;}
+    if(/\.tiff?$/i.test(f.name)){(async()=>{try{const {decodeTiff}=await import('./engine/importers'),image=await decodeTiff(f),c=canvasRef.current;if(!c)return;try{void pdfRef.current?.source?.destroy();}catch{}pdfRef.current=null;setPdfPageCount(0);c.width=image.width;c.height=image.height;c.getContext('2d')!.putImageData(image,0,0);setDims({w:image.width,h:image.height});setFileName((f.name||"").replace(/\.tiff?$/i,''));setFormat('image/png');setDirty(false);setSelection(null);setSelectionActive(false);history.current.clear();setMessage(`Opened TIFF ${image.width} × ${image.height}`);}catch(e){alert(e instanceof Error?`Could not open TIFF: ${e.message}`:'Could not open TIFF.');}})();return;}
 
 
 
@@ -34400,7 +34400,7 @@ export default function App() {
 
 
 
-    try{void pdfRef.current?.source?.destroy();}catch{}pdfRef.current=null;setPdfPageCount(0);const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const c=canvasRef.current;if(!c)return;if(img.naturalWidth*img.naturalHeight>48_000_000){URL.revokeObjectURL(url);alert('This image exceeds the safe 48 megapixel canvas limit.');return;}c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d')?.drawImage(img,0,0);setDims({w:c.width,h:c.height});// fixed: setFileName((f.name||"").replace(/\.[^.]+$/,''));setFormat('image/png');setDirty(false);setSelection(null);setSelectionActive(false);history.current.clear();URL.revokeObjectURL(url);setMessage(`Opened ${f.name}`);};img.onerror=()=>{URL.revokeObjectURL(url);alert('This file could not be opened as a supported browser image.');};img.src=url;
+    try{void pdfRef.current?.source?.destroy();}catch{}pdfRef.current=null;setPdfPageCount(0);const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const c=canvasRef.current;if(!c)return;if(img.naturalWidth*img.naturalHeight>48_000_000){URL.revokeObjectURL(url);alert('This image exceeds the safe 48 megapixel canvas limit.');return;}c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d')?.drawImage(img,0,0);setDims({w:c.width,h:c.height});setFileName((f.name||"").replace(/\.[^.]+$/,''));setFormat('image/png');setDirty(false);setSelection(null);setSelectionActive(false);history.current.clear();URL.revokeObjectURL(url);setMessage(`Opened ${f.name}`);};img.onerror=()=>{URL.revokeObjectURL(url);alert('This file could not be opened as a supported browser image.');};img.src=url;
 
 
 
@@ -46958,7 +46958,7 @@ export default function App() {
 
 
 
-    const open=async(p:string)=>{try{const {name,data}=await api.readFile(p);const ext=(name.split('.').pop()||'').toLowerCase();const type=ext==='pdf'?'application/pdf':ext==='png'?'image/png':ext==='jpg'||ext==='jpeg'?'image/jpeg':ext==='webp'?'image/webp':ext==='gif'?'image/gif':ext==='bmp'?'image/bmp':ext==='tif'||ext==='tiff'?'image/tiff':'';openFileRef.current(new File([data as BlobPart],name,{type}));}catch(e){alert(e instanceof Error?`Could not open this file: ${e.message}`:'Could not open this file.');}};
+    const open=async(p:string)=>{try{const {name,data}=await api.readFile(p);const ext=(name.split('.').pop()||'').toLowerCase();const type=ext==='pdf'?'application/pdf':ext==='png'?'image/png':ext==='jpg'||ext==='jpeg'?'image/jpeg':ext==='webp'?'image/webp':ext==='gif'?'image/gif':ext==='bmp'?'image/bmp':ext==='tif'||ext==='tiff'?'image/tiff':ext==='avif'?'image/avif':ext==='ico'?'image/x-icon':'';openFileRef.current(new File([data as BlobPart],name,{type}));}catch(e){alert(e instanceof Error?`Could not open this file: ${e.message}`:'Could not open this file.');}};
 
 
 
@@ -55432,7 +55432,24 @@ export default function App() {
 
 
 
+  const captureDocTab=()=>{const c=canvasRef.current;return {pixels:c?makeSnapshot(c).pixels:null,dims:{w:c?c.width:dims.w,h:c?c.height:dims.h},zoom,name:fileName,pdf:pdfRef.current};};
+  const applyDocTab=(t:any)=>{const c=canvasRef.current;if(!c)return;c.width=t.dims.w;c.height=t.dims.h;const ctx=c.getContext('2d',{willReadFrequently:true});if(ctx){if(t.pixels){ctx.putImageData(t.pixels,0,0);}else{ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);}}pdfRef.current=t.pdf||null;setPdfPageCount(t.pdf?t.pdf.pageCount:0);setPdfPage(1);setDims({w:t.dims.w,h:t.dims.h});setZoom(t.zoom||100);setFileName(t.name);setDirty(false);setSelection(null);setSelectionActive(false);history.current.clear();drawOverlay();};
+  const switchDocTab=(id:string)=>{if(id===activeTabId)return;const t=docTabs.find(x=>x.id===id);if(!t)return;const current:any=captureDocTab();setDocTabs(prev=>prev.map(x=>x.id===activeTabId?{...x,...current}:x));setActiveTabId(id);applyDocTab(t);setMessage(`Tab: ${t.name}`);};
+  const newDocTab=()=>{const current:any=captureDocTab();setDocTabs(prev=>prev.map(x=>x.id===activeTabId?{...x,...current}:x));const w=Math.max(1,Math.min(8000,newSize.w||900)),h=Math.max(1,Math.min(8000,newSize.h||600));const id='tab-'+Date.now();const tab:any={id,name:`Untitled ${docTabs.length+1}`,zoom:100,pixels:null,dims:{w,h},pdf:null};setDocTabs(prev=>[...prev,tab]);setActiveTabId(id);applyDocTab(tab);setDirty(false);setMessage(`New file ${w} × ${h}`);};
+  const closeDocTab=(id:string)=>{const idx=docTabs.findIndex(t=>t.id===id);if(idx<0)return;if(docTabs.length<=1){const tab:any={id:'tab-'+Date.now(),name:'Untitled',zoom:100,pixels:null,dims:{w:newSize.w||900,h:newSize.h||600},pdf:null};setDocTabs([tab]);setActiveTabId(tab.id);applyDocTab(tab);return;}const remaining=docTabs.filter(t=>t.id!==id);setDocTabs(remaining);if(id===activeTabId){const next=remaining[Math.max(0,idx-1)];setActiveTabId(next.id);applyDocTab(next);}setMessage('Tab closed');};
+  const paperDrag=useRef<{dir:string;startX:number;startY:number;startW:number;startH:number;zoom:number;img:ImageData;pointerId:number}|null>(null);
+  const startPaperResize=(e:React.PointerEvent,dir:string)=>{const c=canvasRef.current;if(!c)return;e.preventDefault();e.stopPropagation();const img=makeSnapshot(c).pixels;paperDrag.current={dir,startX:e.clientX,startY:e.clientY,startW:c.width,startH:c.height,zoom:zoom,img,pointerId:e.pointerId};try{(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);}catch{}};
+  const movePaperResize=(e:React.PointerEvent)=>{const d=paperDrag.current;if(!d||d.pointerId!==e.pointerId)return;const c=canvasRef.current;if(!c)return;e.preventDefault();const scale=100/Math.max(12.5,d.zoom);const dx=Math.round((e.clientX-d.startX)*scale),dy=Math.round((e.clientY-d.startY)*scale);const clamp=(v:number)=>Math.max(1,Math.min(8000,v));let w=d.startW,h=d.startH;if(d.dir.includes('e'))w=clamp(d.startW+dx);if(d.dir.includes('s'))h=clamp(d.startH+dy);if(d.dir.includes('w'))w=clamp(d.startW-dx);if(d.dir.includes('n'))h=clamp(d.startH-dy);const ox=d.dir.includes('w')?-dx:0,oy=d.dir.includes('n')?-dy:0;if(w===c.width&&h===c.height&&ox===0&&oy===0)return;c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.putImageData(d.img,ox,oy);}setDims({w,h});};
+  const endPaperResize=(e:React.PointerEvent)=>{const d=paperDrag.current;if(!d)return;paperDrag.current=null;try{(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);}catch{}const c=canvasRef.current;if(!c)return;setDims({w:c.width,h:c.height});history.current.clear();setDocTabs(prev=>prev.map(t=>t.id===activeTabId?{...t,dims:{w:c.width,h:c.height},pixels:makeSnapshot(c).pixels}:t));drawOverlay();setDirty(true);setMessage(`Canvas resized to ${c.width} × ${c.height} px`);};
+  useEffect(()=>{setDocTabs(prev=>prev.map(t=>t.id===activeTabId&&t.name!==fileName?{...t,name:fileName}:t));},[fileName,activeTabId]);
   return <div className="paint-window" onDragOver={e=>e.preventDefault()} onDrop={loadDrop}>
+
+    <div className="zoom-corner" role="group" aria-label="Zoom controls">
+      <button type="button" className="zoom-corner-btn" title="Zoom out" aria-label="Zoom out" onClick={()=>setZoom(v=>Math.max(12.5,v-25))}>−</button>
+      <input className="zoom-corner-range" type="range" min="12.5" max="400" step="12.5" value={zoom} aria-label="Zoom level" onChange={e=>setZoom(Number(e.target.value))} />
+      <button type="button" className="zoom-corner-btn" title="Zoom in" aria-label="Zoom in" onClick={()=>setZoom(v=>Math.min(400,v+25))}>+</button>
+      <button type="button" className="zoom-corner-value" title="Reset zoom to 100%" aria-label="Reset zoom to 100%" onClick={()=>setZoom(100)}>{Math.round(zoom)}%</button>
+    </div>
 
 
 
@@ -55706,6 +55723,10 @@ export default function App() {
 
 
     <header className="titlebar"><div className="quick"><button title="Save" onClick={save}>▣</button><span className="divider"/><button title="Undo" onClick={()=>runUndo()} disabled={!history.current.canUndo}>↶</button><button title="Redo" onClick={()=>runUndo(true)} disabled={!history.current.canRedo}>↷</button><span className="quick-caret">⌄</span></div><div className="caption">{dirty?'* ':''}{fileName} - Paint</div><div className="window-controls"><button title="Minimize">－</button><button title="Maximize">□</button><button title="Close" onClick={closeDoc}>×</button></div></header>
+    <div className="doc-tabs" role="tablist" aria-label="Open documents">
+      {docTabs.map(t=>(<div key={t.id} role="tab" aria-selected={t.id===activeTabId} className={`doc-tab${t.id===activeTabId?" active":""}`} onClick={()=>switchDocTab(t.id)} title={t.name}><span className="doc-tab-name">{t.name}</span><button type="button" className="doc-tab-close" aria-label={`Close ${t.name}`} onClick={e=>{e.stopPropagation();closeDocTab(t.id);}}>×</button></div>))}
+      <button type="button" className="doc-tab-new" title="New file" aria-label="New file" onClick={newDocTab}>+</button>
+    </div>
 
 
 
@@ -62801,33 +62822,10 @@ export default function App() {
 
 
   <div className="canvas-with-tabs">
-    {openFiles.length > 0 ? (
-      <div className="tabbar">
-        {openFiles.map((file, index) => (
-          <button
-            key={file.id}
-            className={file.id === activeFileId ? 'tabbar-item active' : 'tabbar-item'}
-            onClick={() => setActiveFileId(file.id)}
-          >{file.name}</button>
-        ))}
-        <button
-          key="new-tab"
-          className="tabbar-item"
-          onClick={() => {
-            const newFile = {
-              id: Date.now().toString(),
-              name: `Untitled ${openFiles.length + 1}`,
-              file: null,
-              zoom: 12.5,
-            }
-            setOpenFiles((prev) => [...prev, newFile])
-            setActiveFileId(newFile.id)
-          }}
-          title="New file"
-        >+</button>
-      </div>
-    ) : null}
     <canvas ref={canvasRef} className="document-canvas" style={{width:dims.w*zoom/100,height:dims.h*zoom/100}} onWheel={(e) => { e.preventDefault(); setZoom(v => Math.max(12.5, Math.min(400, v + (e.deltaY < 0 ? 25 : -25)))); }} onDoubleClick={(e) => { if (e.button === 0) { setZoom(100); setPan({x:0,y:0}); } }} />
+    <div className="paper-handles" aria-hidden="true">
+      {['n','s','e','w','ne','nw','se','sw'].map(dir=>(<div key={dir} className={`paper-handle ph-${dir}`} title="Drag to resize the paper" onPointerDown={e=>startPaperResize(e,dir)} onPointerMove={movePaperResize} onPointerUp={endPaperResize} onPointerCancel={endPaperResize} />))}
+    </div>
   </div>
 
 
