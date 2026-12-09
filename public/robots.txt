@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /downloads/
 
-Sitemap: https://paintnew.netlify.app/sitemap.xml
+Sitemap: https://paintnew.vercel.app/sitemap.xml
