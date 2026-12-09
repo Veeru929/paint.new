@@ -19,4 +19,4 @@ export async function encodeCanvas(canvas:HTMLCanvasElement,mime:string,quality=
   if(mime==='image/tiff')return new Blob([encodeTiff(image)],{type:mime});
   throw new Error(`Export format ${mime} is not supported.`);
 }
-export function downloadBlobFile(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+export function downloadBlobFile(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}

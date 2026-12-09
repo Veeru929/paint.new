@@ -1092,6 +1092,7 @@ import { drawShape, strokeStyled, type OutlineStyle, type ShapeTool } from './en
 
 
 import { clearSelectionPixels, composeImageData, hitSelectionHandle, selectionContainsPoint, makePolygonMask, prepareSelection, resizeSelectionRect, selectionHandleCursor, selectionHandles, type SelectionHandle } from './engine/selection';
+import tesseractWorkerUrl from 'tesseract.js/dist/worker.min.js?url';
 
 
 
@@ -24334,6 +24335,8 @@ export default function App() {
 
 
     const resizeHandle=selection?hitSelectionHandle(selection,p.x,p.y):undefined;
+    const usingSelectionTool=tool==='select'||tool==='free-select';
+    if(selectionActive&&selection&&(!usingSelectionTool||(!selectionContainsPoint(selection,p.x,p.y)&&resizeHandle===undefined))){setSelection(null);setSelectionActive(false);drawOverlay();if(usingSelectionTool)return;}
 
 
 
@@ -25698,7 +25701,7 @@ export default function App() {
 
 
 
-    if(tool==='select'){actionRef.current={kind:'select',start:p,last:p};setSelectionActive(false);drawOverlay();return;}
+    if(tool==='select'){actionRef.current={kind:'select',start:p,last:p};setSelection(null);setSelectionActive(false);drawOverlay();return;}
 
 
 
@@ -25971,7 +25974,7 @@ export default function App() {
 
 
 
-    if(tool==='free-select'){actionRef.current={kind:'free-select',start:p,last:p,points:[p]};setSelectionActive(false);drawOverlay();return;}
+    if(tool==='free-select'){actionRef.current={kind:'free-select',start:p,last:p,points:[p]};setSelection(null);setSelectionActive(false);drawOverlay();return;}
 
 
 
@@ -39076,8 +39079,7 @@ export default function App() {
 
 
   const openPageSetup=()=>{setPrintSettings({...printSettings,placement:canvasAlign});setPrintDialog(true);};
-  useEffect(()=>{const beforePrint=()=>{const c=canvasRef.current;if(!c)return;const sheet=document.querySelector('.print-sheet');if(!sheet)return;let img=sheet.querySelector('img') as HTMLImageElement|null;if(!img){img=document.createElement('img');img.alt='Print page';sheet.appendChild(img);}try{img.src=c.toDataURL('image/png');}catch{}};const afterPrint=()=>{const sheet=document.querySelector('.print-sheet');if(!sheet)return;if(sheet.querySelectorAll('img').length>1)sheet.querySelectorAll('img').forEach((el,i)=>{if(i>0)el.remove();});};window.addEventListener('beforeprint',beforePrint);window.addEventListener('afterprint',afterPrint);return()=>{window.removeEventListener('beforeprint',beforePrint);window.removeEventListener('afterprint',afterPrint);};},[]);
-  const printCanvas=()=>{const c=canvasRef.current;if(!c){window.print();return;}let url='';try{const out=document.createElement('canvas');out.width=c.width;out.height=c.height;const g=out.getContext('2d');if(!g)throw new Error('no context');g.fillStyle='#ffffff';g.fillRect(0,0,out.width,out.height);g.drawImage(c,0,0);url=out.toDataURL('image/png');}catch{try{url=c.toDataURL('image/png');}catch{url='';}}if(!url){window.print();return;}setPrintImage(url);const done=()=>{window.removeEventListener('afterprint',done);setPrintImage('');};window.addEventListener('afterprint',done);window.setTimeout(()=>window.print(),150);};
+  const printCanvas=()=>{const c=canvasRef.current;if(!c){alert('There is no open image to print.');return;}try{const out=document.createElement('canvas');out.width=c.width;out.height=c.height;const g=out.getContext('2d');if(!g)throw new Error('Could not prepare the image for printing.');g.fillStyle='#ffffff';g.fillRect(0,0,out.width,out.height);g.drawImage(c,0,0);setPrintImage(out.toDataURL('image/png'));out.width=out.height=1;const done=()=>{window.removeEventListener('afterprint',done);setPrintImage('');};window.addEventListener('afterprint',done);window.setTimeout(()=>window.print(),150);}catch(e){alert(e instanceof Error?`Could not print the open image: ${e.message}`:'Could not print the open image.');}};
 
 
 
@@ -40442,7 +40444,7 @@ export default function App() {
 
 
 
-  const runOcr=async(language=ocrLanguage)=>{const c=canvasRef.current;if(!c)return;ocrCancelled.current=false;setOcrBusy(true);setOcrProgress(0);setMessage('Preparing local text recognition…');try{let words:OcrWord[]=[];const session=pdfRef.current;if(session){const engine=await import('./engine/pdf');words=await engine.extractPdfText(session,pdfPage);}if(words.length){setMessage(`Extracted ${words.length} native PDF text regions`);}else{if(ocrWorker.current&&ocrWorkerLang.current!==language){await ocrWorker.current.terminate();ocrWorker.current=null;}if(!ocrWorker.current){const ocrEngine=await import('tesseract.js');ocrWorker.current=await ocrEngine.createWorker(language,1,{logger:(m:any)=>{if(m.status==='recognizing text')setOcrProgress(Math.round((m.progress||0)*100));}});ocrWorkerLang.current=language;}if(ocrCancelled.current)return;const {data}=await ocrWorker.current.recognize(c);if(ocrCancelled.current)return;words=(data.words||[]).filter((w:any)=>w.text?.trim()).map((w:any)=>({text:w.text,confidence:w.confidence,bbox:w.bbox}));setMessage(`OCR found ${words.length} word regions`);}if(ocrCancelled.current)return;setOcrWords(words);setOcrIndex(0);setOcrValue(words[0]?.text||'');setOcrDialog(true);}catch(e){if(!ocrCancelled.current)alert(e instanceof Error?`Text recognition failed: ${e.message}`:'Recognition failed. OCR language data may need a network download.');}finally{setOcrBusy(false);setOcrProgress(0);}};
+  const runOcr=async(language=ocrLanguage)=>{const c=canvasRef.current;if(!c)return;ocrCancelled.current=false;setOcrBusy(true);setOcrProgress(0);setMessage('Preparing local text recognition…');try{let words:OcrWord[]=[];const session=pdfRef.current;if(session){const engine=await import('./engine/pdf');words=await engine.extractPdfText(session,pdfPage);}if(words.length){setMessage(`Extracted ${words.length} native PDF text regions`);}else{if(ocrWorker.current&&ocrWorkerLang.current!==language){await ocrWorker.current.terminate();ocrWorker.current=null;}if(!ocrWorker.current){const ocrEngine=await import('tesseract.js');ocrWorker.current=await ocrEngine.createWorker(language,1,{workerPath:tesseractWorkerUrl,workerBlobURL:false,logger:(m:any)=>{if(m.status==='recognizing text')setOcrProgress(Math.round((m.progress||0)*100));}});ocrWorkerLang.current=language;}if(ocrCancelled.current)return;const {data}=await ocrWorker.current.recognize(c);if(ocrCancelled.current)return;words=(data.words||[]).filter((w:any)=>w.text?.trim()).map((w:any)=>({text:w.text,confidence:w.confidence,bbox:w.bbox}));setMessage(`OCR found ${words.length} word regions`);}if(ocrCancelled.current)return;setOcrWords(words);setOcrIndex(0);setOcrValue(words[0]?.text||'');setOcrDialog(true);}catch(e){if(!ocrCancelled.current)alert(e instanceof Error?`Text recognition failed: ${e.message}`:'Recognition failed. OCR language data may need a network download.');}finally{setOcrBusy(false);setOcrProgress(0);}};
 
 
 
@@ -41534,7 +41536,7 @@ export default function App() {
 
 
 
-  const save=()=>{if(!dirty&&fileName!=='Untitled'){setMessage('No changes to save');return;}setDialog('save');};
+  const save=()=>{if(!dirty&&fileName!=='Untitled'){setMessage('No changes to save');return;}if(fileName!=='Untitled'){void saveAs();return;}setDialog('save');};
 
 
 
