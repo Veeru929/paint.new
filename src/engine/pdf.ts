@@ -37,4 +37,13 @@ export async function exportPdf(session:PdfSession,currentPage:number,current:Sn
   }
   return new Blob([await out.save()],{type:'application/pdf'});
 }
+export async function exportImagePdf(canvas:HTMLCanvasElement,dpi=96):Promise<Blob>{
+  const pngBytes=await new Promise<Uint8Array>((resolve,reject)=>canvas.toBlob(b=>b?b.arrayBuffer().then(a=>resolve(new Uint8Array(a))):reject(new Error('Could not encode the image for PDF export.')),'image/png'));
+  const out=await PDFDocument.create();
+  const png=await out.embedPng(pngBytes);
+  const width=canvas.width*72/dpi,height=canvas.height*72/dpi;
+  const page=out.addPage([width,height]);
+  page.drawImage(png,{x:0,y:0,width,height});
+  return new Blob([await out.save()],{type:'application/pdf'});
+}
 export function downloadBlob(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
