@@ -4367,6 +4367,40 @@ const shapeTools:ShapeTool[]=['line','curve','rect','ellipse','roundedRect','tri
 
 
 
+const IconSvg=({children}:{children:any})=><svg className="ui-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{children}</svg>;
+const ICONS:Record<string,any>={
+  pencil:<IconSvg><path d="M4 20l4.2-1.1L19.5 7.6l-3.1-3.1L5.1 15.8z"/><path d="M14.6 6.3l3.1 3.1"/></IconSvg>,
+  fill:<IconSvg><path d="M11 3.5l7.2 7.2-7.2 7.2-7.2-7.2z"/><path d="M19 15.2c1.1 1.5 1.9 2.6 1.9 3.6a1.9 1.9 0 0 1-3.8 0c0-1 .8-2.1 1.9-3.6z"/></IconSvg>,
+  text:<IconSvg><path d="M5 5h14"/><path d="M12 5v14"/><path d="M9 19h6"/></IconSvg>,
+  eraser:<IconSvg><path d="M10.5 20.5H5.4l-1.9-1.9a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0l3.4 3.4a2 2 0 0 1 0 2.8l-6.1 6.1z"/><path d="M8.5 9.5l6 6"/><path d="M10.5 20.5h9"/></IconSvg>,
+  picker:<IconSvg><path d="M4 20l.9-3.8 7.6-7.6 2.9 2.9-7.6 7.6z"/><path d="M13.4 5.5l2.4-2.4 3.1 3.1-2.4 2.4z"/><path d="M14.6 4.3l5.1 5.1"/></IconSvg>,
+  magnifier:<IconSvg><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/></IconSvg>,
+  crop:<IconSvg><path d="M7 3v14h14"/><path d="M3 7h14v14"/></IconSvg>,
+  resize:<IconSvg><path d="M4 20L20 4"/><path d="M14 4h6v6"/><path d="M10 20H4v-6"/></IconSvg>,
+  'rotate-right':<IconSvg><path d="M20 12a8 8 0 1 1-2.8-6.1"/><path d="M20 4v5h-5"/></IconSvg>,
+  'rotate-left':<IconSvg><path d="M4 12a8 8 0 1 0 2.8-6.1"/><path d="M4 4v5h5"/></IconSvg>,
+  'rotate-180':<IconSvg><path d="M4 10h13l-3.2-3.2"/><path d="M20 14H7l3.2 3.2"/></IconSvg>,
+  'flip-h':<IconSvg><path d="M12 3v18"/><path d="M8.5 7L4 12l4.5 5z"/><path d="M15.5 7L20 12l-4.5 5z"/></IconSvg>,
+  'flip-v':<IconSvg><path d="M3 12h18"/><path d="M7 8.5L12 4l5 4.5z"/><path d="M7 15.5L12 20l5-4.5z"/></IconSvg>,
+  adjust:<IconSvg><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></IconSvg>,
+  ocr:<IconSvg><path d="M4 8V5h4"/><path d="M20 8V5h-4"/><path d="M4 16v3h4"/><path d="M20 16v3h-4"/><path d="M9 9h6"/><path d="M12 9v6"/><path d="M9 15h6"/></IconSvg>,
+  undo:<IconSvg><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></IconSvg>,
+  redo:<IconSvg><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></IconSvg>,
+  save:<IconSvg><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4"/><path d="M8 20v-6h8v6"/></IconSvg>,
+  open:<IconSvg><path d="M3 7h6l2 2h10v10H3z"/></IconSvg>,
+  new:<IconSvg><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></IconSvg>,
+  print:<IconSvg><path d="M7 8V3h10v5"/><path d="M5 8h14v7h-3"/><path d="M7 15H4V8"/><path d="M7 12h10v9H7z"/></IconSvg>,
+  cut:<IconSvg><circle cx="6" cy="18" r="2.4"/><circle cx="6" cy="6" r="2.4"/><path d="M8 7.6L20 18"/><path d="M8 16.4L20 6"/></IconSvg>,
+  copy:<IconSvg><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></IconSvg>,
+  paste:<IconSvg><path d="M9 4H6v17h13V4h-3"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/><path d="M9 12h7"/><path d="M9 16h7"/></IconSvg>,
+  minimize:<IconSvg><path d="M5 12h14"/></IconSvg>,
+  maximize:<IconSvg><rect x="5.5" y="5.5" width="13" height="13" rx="1"/></IconSvg>,
+  close:<IconSvg><path d="M6.5 6.5l11 11"/><path d="M17.5 6.5l-11 11"/></IconSvg>,
+  'zoom-in':<IconSvg><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/><path d="M8.5 11h5"/><path d="M11 8.5v5"/></IconSvg>,
+  'zoom-out':<IconSvg><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/><path d="M8.5 11h5"/></IconSvg>,
+  'select-all':<IconSvg><rect x="3.5" y="3.5" width="17" height="17" rx="1.5" strokeDasharray="3 2"/><path d="M8 8h8v8H8z" strokeDasharray="0"/></IconSvg>
+};
+const iconFor=(name:string,fallback?:string)=>ICONS[name]??fallback??null;
 const tools: {id:Tool; label:string; icon:string; title:string}[] = [
 
 
@@ -4640,7 +4674,7 @@ const tools: {id:Tool; label:string; icon:string; title:string}[] = [
 
 
 
-  {id:'pencil',label:'Pencil',icon:'✎',title:'Pencil'}, {id:'fill',label:'Fill',icon:'▨',title:'Flood fill'}, {id:'text',label:'Text',icon:'A',title:'Insert text'}, {id:'eraser',label:'Eraser',icon:'▱',title:'Eraser'}, {id:'picker',label:'Color picker',icon:'◉',title:'Color picker'}, {id:'magnifier',label:'Magnifier',icon:'⌕',title:'Click to zoom in; right-click to zoom out'}
+  {id:'pencil',label:'Pencil',icon:'✎',title:'Pencil'}, {id:'fill',label:'Fill',icon:'▨',title:'Flood fill'}, {id:'text',label:'Text',icon:'A',title:'Insert text'}, {id:'eraser',label:'Eraser',icon:'▱',title:'Eraser'}, {id:'picker',label:'Picker',icon:'◉',title:'Color picker'}, {id:'magnifier',label:'Zoom',icon:'⌕',title:'Click to zoom in; right-click to zoom out'}
 
 
 
@@ -10922,7 +10956,7 @@ export default function App() {
 
 
 
-  const [printDialog,setPrintDialog]=useState(false),[printSettings,setPrintSettings]=useState({paper:'A4',orientation:'portrait',margins:'0.5in',placement:'left'});
+  const [printDialog,setPrintDialog]=useState(false),[printSettings,setPrintSettings]=useState({paper:'A4',orientation:'portrait',margins:'0.5in',placement:'left'});const [printImage,setPrintImage]=useState('');
 
 
 
@@ -39042,6 +39076,8 @@ export default function App() {
 
 
   const openPageSetup=()=>{setPrintSettings({...printSettings,placement:canvasAlign});setPrintDialog(true);};
+  useEffect(()=>{const beforePrint=()=>{const c=canvasRef.current;if(!c)return;const sheet=document.querySelector('.print-sheet');if(!sheet)return;let img=sheet.querySelector('img') as HTMLImageElement|null;if(!img){img=document.createElement('img');img.alt='Print page';sheet.appendChild(img);}try{img.src=c.toDataURL('image/png');}catch{}};const afterPrint=()=>{const sheet=document.querySelector('.print-sheet');if(!sheet)return;if(sheet.querySelectorAll('img').length>1)sheet.querySelectorAll('img').forEach((el,i)=>{if(i>0)el.remove();});};window.addEventListener('beforeprint',beforePrint);window.addEventListener('afterprint',afterPrint);return()=>{window.removeEventListener('beforeprint',beforePrint);window.removeEventListener('afterprint',afterPrint);};},[]);
+  const printCanvas=()=>{const c=canvasRef.current;if(!c){window.print();return;}let url='';try{const out=document.createElement('canvas');out.width=c.width;out.height=c.height;const g=out.getContext('2d');if(!g)throw new Error('no context');g.fillStyle='#ffffff';g.fillRect(0,0,out.width,out.height);g.drawImage(c,0,0);url=out.toDataURL('image/png');}catch{try{url=c.toDataURL('image/png');}catch{url='';}}if(!url){window.print();return;}setPrintImage(url);const done=()=>{window.removeEventListener('afterprint',done);setPrintImage('');};window.addEventListener('afterprint',done);window.setTimeout(()=>window.print(),150);};
 
 
 
@@ -50245,7 +50281,7 @@ export default function App() {
 
 
 
-    else if(e.ctrlKey&&e.key.toLowerCase()==='p'){e.preventDefault();window.print();}
+    else if(e.ctrlKey&&e.key.toLowerCase()==='p'){e.preventDefault();printCanvas();}
 
 
 
@@ -54340,7 +54376,7 @@ export default function App() {
 
 
 
-  const button=(label:string,fn:()=>void,disabled=false,title?:string)=><button className="ribbon-btn" data-print={label==="Print"} onClick={fn} disabled={disabled} title={title||label}><span className="btn-glyph">{label==='Undo'?'↶':label==='Redo'?'↷':label==='Open'?'↗':label==='Save'?'▣':label==='New'?'▤':label==='Paste'?'▣':label==='Copy'?'▢':label==='Cut'?'✂':label==='Crop'?'▣':label==='Rotate'?'⟳':label==='Flip'?'⇋':label==='Zoom in'?'＋':label==='Zoom out'?'－':label==='Select all'?'▧':label==='Print'?'🖨️':'●'}</span><span>{label}</span></button>;
+  const button=(label:string,fn:()=>void,disabled=false,title?:string)=><button className="ribbon-btn" data-print={label==="Print"} onClick={fn} disabled={disabled} title={title||label}>{label==='Print'?<span className="btn-glyph print-emoji" role="img" aria-label="Printer">🖨️</span>:<span className="btn-glyph">{iconFor(label==='Zoom in'?'zoom-in':label==='Zoom out'?'zoom-out':label==='Select all'?'select-all':label.toLowerCase(),'●')}</span>}<span>{label}</span></button>;
 
 
 
@@ -55159,7 +55195,7 @@ export default function App() {
 
 
 
-  const imageActions:{name:string;icon:string;run:()=>void;disabled?:boolean}[]=[{name:'Crop',icon:'▣',run:crop,disabled:!selectionActive},{name:'Resize',icon:'↗',run:openResize},{name:'Rotate',icon:'⟳',run:()=>transform('rotate-right')},{name:'Flip H',icon:'⇋',run:()=>transform('flip-h')},{name:'Rotate left',icon:'↶',run:()=>transform('rotate-left')},{name:'Flip V',icon:'⇅',run:()=>transform('flip-v')},{name:'Rotate 180°',icon:'↻',run:()=>transform('rotate-180')},{name:'Adjust',icon:'◐',run:openAdjustments},{name:'OCR',icon:'T',run:()=>runOcr(),disabled:ocrBusy}];
+  const imageActions:{name:string;icon:string;run:()=>void;disabled?:boolean}[]=[{name:'Crop',icon:'crop',run:crop,disabled:!selectionActive},{name:'Resize',icon:'resize',run:openResize},{name:'Rotate',icon:'rotate-right',run:()=>transform('rotate-right')},{name:'Flip H',icon:'flip-h',run:()=>transform('flip-h')},{name:'Rotate left',icon:'rotate-left',run:()=>transform('rotate-left')},{name:'Flip V',icon:'flip-v',run:()=>transform('flip-v')},{name:'Rotate 180°',icon:'rotate-180',run:()=>transform('rotate-180')},{name:'Adjust',icon:'adjust',run:openAdjustments},{name:'OCR',icon:'ocr',run:()=>runOcr(),disabled:ocrBusy}];
 
 
 
@@ -55443,6 +55479,7 @@ export default function App() {
   const endPaperResize=(e:React.PointerEvent)=>{const d=paperDrag.current;if(!d)return;paperDrag.current=null;try{(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);}catch{}const c=canvasRef.current;if(!c)return;setDims({w:c.width,h:c.height});history.current.clear();setDocTabs(prev=>prev.map(t=>t.id===activeTabId?{...t,dims:{w:c.width,h:c.height},pixels:makeSnapshot(c).pixels}:t));drawOverlay();setDirty(true);setMessage(`Canvas resized to ${c.width} × ${c.height} px`);};
   useEffect(()=>{setDocTabs(prev=>prev.map(t=>t.id===activeTabId&&t.name!==fileName?{...t,name:fileName}:t));},[fileName,activeTabId]);
   return <div className="paint-window" onDragOver={e=>e.preventDefault()} onDrop={loadDrop}>
+    <div className="print-sheet" aria-hidden="true">{printImage&&<img src={printImage} alt="Print page" />}</div>
 
     <div className="zoom-corner" role="group" aria-label="Zoom controls">
       <button type="button" className="zoom-corner-btn" title="Zoom out" aria-label="Zoom out" onClick={()=>setZoom(v=>Math.max(12.5,v-25))}>−</button>
@@ -55722,7 +55759,7 @@ export default function App() {
 
 
 
-    <header className="titlebar"><div className="quick"><button title="Save" onClick={save}>▣</button><span className="divider"/><button title="Undo" onClick={()=>runUndo()} disabled={!history.current.canUndo}>↶</button><button title="Redo" onClick={()=>runUndo(true)} disabled={!history.current.canRedo}>↷</button><span className="quick-caret">⌄</span></div><div className="caption">{dirty?'* ':''}{fileName} - Paint</div><div className="window-controls"><button title="Minimize">－</button><button title="Maximize">□</button><button title="Close" onClick={closeDoc}>×</button></div></header>
+    <header className="titlebar"><div className="quick"><button title="Save" aria-label="Save" onClick={save}>{iconFor('save')}</button><span className="divider"/><button title="Undo" aria-label="Undo" onClick={()=>runUndo()} disabled={!history.current.canUndo}>{iconFor('undo')}</button><button title="Redo" aria-label="Redo" onClick={()=>runUndo(true)} disabled={!history.current.canRedo}>{iconFor('redo')}</button><span className="quick-caret">⌄</span></div><div className="caption">{dirty?'* ':''}{fileName} - Paint</div><div className="window-controls"><button title="Minimize" aria-label="Minimize">{iconFor('minimize')}</button><button title="Maximize" aria-label="Maximize">{iconFor('maximize')}</button><button title="Close" aria-label="Close" onClick={closeDoc}>{iconFor('close')}</button></div></header>
     <div className="doc-tabs" role="tablist" aria-label="Open documents">
       {docTabs.map(t=>(<div key={t.id} role="tab" aria-selected={t.id===activeTabId} className={`doc-tab${t.id===activeTabId?" active":""}`} onClick={()=>switchDocTab(t.id)} title={t.name}><span className="doc-tab-name">{t.name}</span><button type="button" className="doc-tab-close" aria-label={`Close ${t.name}`} onClick={e=>{e.stopPropagation();closeDocTab(t.id);}}>×</button></div>))}
       <button type="button" className="doc-tab-new" title="New file" aria-label="New file" onClick={newDocTab}>+</button>
@@ -56272,7 +56309,7 @@ export default function App() {
 
 
 
-    {menu?<div className="file-panel"><div className="file-side"><b>File</b>{[['New','new'],['Open','open'],['Save','save'],['Save as','saveas'],['Print','print'],['Page setup','pagesetup'],['Image properties','properties']].map(([x,k])=><button key={x} onClick={()=>{setMenu(false);if(k==='new'){setNewSize({w:900,h:600});setDialog('new')}if(k==='open')fileRef.current?.click();if(k==='save')save();if(k==='saveas')setDialog('save');if(k==='print')window.print();if(k==='pagesetup')openPageSetup();if(k==='properties')openProperties()}}>{x}</button>)}</div><div className="file-info"><strong>Classic Paint Web</strong><p>Local image editing. Files stay in this browser until you export them.</p><small>PDF pages and OCR are available from Open and the Home ribbon. Edited PDF pages are flattened when exported.</small><button onClick={()=>setMenu(false)}>Back to canvas</button></div></div>:<div className="ribbon">
+    {menu?<div className="file-panel"><div className="file-side"><b>File</b>{[['New','new'],['Open','open'],['Save','save'],['Save as','saveas'],['Print','print'],['Page setup','pagesetup'],['Image properties','properties']].map(([x,k])=><button key={x} onClick={()=>{setMenu(false);if(k==='new'){setNewSize({w:900,h:600});setDialog('new')}if(k==='open')fileRef.current?.click();if(k==='save')save();if(k==='saveas')setDialog('save');if(k==='print')printCanvas();if(k==='pagesetup')openPageSetup();if(k==='properties')openProperties()}}>{x}</button>)}</div><div className="file-info"><strong>Classic Paint Web</strong><p>Local image editing. Files stay in this browser until you export them.</p><small>PDF pages and OCR are available from Open and the Home ribbon. Edited PDF pages are flattened when exported.</small><button onClick={()=>setMenu(false)}>Back to canvas</button></div></div>:<div className="ribbon">
 
 
 
@@ -56818,7 +56855,7 @@ export default function App() {
 
 
 
-        <section className="group clipboard"><div className="group-content paste-area"><div className="paste-stack" onBlur={e=>{const next=e.relatedTarget as Node|null;if(!next||!e.currentTarget.contains(next))setPasteMenu(false);}}><button className="ribbon-btn paste-main" onClick={()=>{setPasteMenu(false);void paste();}} title="Paste from clipboard · Ctrl+V"><svg className="paste-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 10h-5v33h28V10h-5" fill="#f7f7f7" stroke="#4c5961" strokeWidth="2" strokeLinejoin="round"/><path d="M18 8h4a4 4 0 0 1 8 0h4v8H18z" fill="#eaf4fb" stroke="#4c5961" strokeWidth="2" strokeLinejoin="round"/><path d="M17 22h14M17 28h14M17 34h10" stroke="#4387b3" strokeWidth="2.4" strokeLinecap="round"/></svg><span>Paste</span></button><button className="paste-arrow" aria-label="Paste options" aria-haspopup="menu" aria-expanded={pasteMenu} onClick={()=>setPasteMenu(v=>!v)}>⌄</button>{pasteMenu&&<div className="paste-menu" role="menu"><button role="menuitem" onClick={()=>{setPasteMenu(false);void paste();}}>Paste</button><button role="menuitem" onClick={()=>{setPasteMenu(false);pasteFileRef.current?.click();}}>Paste from…</button></div>}</div><div className="mini-actions">{button('Cut',cut,!selectionActive,'Cut selection · Ctrl+X')}{button('Copy',copy,false,'Copy selection · Ctrl+C')}{button('Print',()=>window.print(),false,'Print · Ctrl+P')}</div></div><label className="group-label">Clipboard</label></section>
+        <section className="group clipboard"><div className="group-content paste-area"><div className="paste-stack" onBlur={e=>{const next=e.relatedTarget as Node|null;if(!next||!e.currentTarget.contains(next))setPasteMenu(false);}}><button className="ribbon-btn paste-main" onClick={()=>{setPasteMenu(false);void paste();}} title="Paste from clipboard · Ctrl+V"><svg className="paste-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 10h-5v33h28V10h-5" fill="#f7f7f7" stroke="#4c5961" strokeWidth="2" strokeLinejoin="round"/><path d="M18 8h4a4 4 0 0 1 8 0h4v8H18z" fill="#eaf4fb" stroke="#4c5961" strokeWidth="2" strokeLinejoin="round"/><path d="M17 22h14M17 28h14M17 34h10" stroke="#4387b3" strokeWidth="2.4" strokeLinecap="round"/></svg><span>Paste</span></button><button className="paste-arrow" aria-label="Paste options" aria-haspopup="menu" aria-expanded={pasteMenu} onClick={()=>setPasteMenu(v=>!v)}>⌄</button>{pasteMenu&&<div className="paste-menu" role="menu"><button role="menuitem" onClick={()=>{setPasteMenu(false);void paste();}}>Paste</button><button role="menuitem" onClick={()=>{setPasteMenu(false);pasteFileRef.current?.click();}}>Paste from…</button></div>}</div><div className="mini-actions">{button('Cut',cut,!selectionActive,'Cut selection · Ctrl+X')}{button('Copy',copy,false,'Copy selection · Ctrl+C')}{button('Print',()=>printCanvas(),false,'Print · Ctrl+P')}</div></div><label className="group-label">Clipboard</label></section>
 
 
 
@@ -57091,7 +57128,7 @@ export default function App() {
 
 
 
-        <section className="group image"><div className="group-content image-content"><div className="selection-tile"><button className={`selection-main ${tool==='select'||tool==='free-select'?'selection-main-active':''}`} title="Choose an area; drag inside to move or Ctrl-drag to duplicate. Ctrl+C copies and Ctrl+V pastes." onClick={()=>setTool(selectionMode)}><svg className="select-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5m3 0h5m3 0h2v3m0 3v4m0 3v3h-3m-3 0h-4m-3 0H3v-3m0-3v-4m0-3V4" fill="none" stroke="#303b42" strokeWidth="1.35" strokeDasharray="2 1"/><path d="M12.5 10.5v10l2.8-2.8 2.2 4 1.7-.9-2.1-4 4-.3z" fill="#fff" stroke="#20292f" strokeWidth="1.1" strokeLinejoin="round"/></svg><span>Select</span></button><select aria-label="Selection mode" title="Choose rectangular or free-form selection" value={selectionMode} onChange={e=>{const mode=e.target.value as 'select'|'free-select';setSelectionMode(mode);setTool(mode);}}><option value="select">Rectangular</option><option value="free-select">Free-form</option></select></div><div className="image-action-grid">{imageActions.map(a=><button key={a.name} className="image-action" title={a.name} disabled={a.disabled} onClick={a.run}><span className="action-glyph">{a.icon}</span><span>{a.name}</span></button>)}</div><div className="tool-options image-options"><label title="Treat Color 2 pixels as transparent when copying/moving"><input type="checkbox" checked={transparentSelection} onChange={e=>setTransparentSelection(e.target.checked)}/> Transparent selection</label><button onClick={selectAll}>Select all</button><button disabled={!selectionActive} onClick={invertSelection}>Invert</button></div></div><label className="group-label">Image</label></section>
+        <section className="group image"><div className="group-content image-content"><div className="selection-tile"><button className={`selection-main ${tool==='select'||tool==='free-select'?'selection-main-active':''}`} title="Choose an area; drag inside to move or Ctrl-drag to duplicate. Ctrl+C copies and Ctrl+V pastes." onClick={()=>setTool(selectionMode)}><svg className="select-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5m3 0h5m3 0h2v3m0 3v4m0 3v3h-3m-3 0h-4m-3 0H3v-3m0-3v-4m0-3V4" fill="none" stroke="#303b42" strokeWidth="1.35" strokeDasharray="2 1"/><path d="M12.5 10.5v10l2.8-2.8 2.2 4 1.7-.9-2.1-4 4-.3z" fill="#fff" stroke="#20292f" strokeWidth="1.1" strokeLinejoin="round"/></svg><span>Select</span></button><select aria-label="Selection mode" title="Choose rectangular or free-form selection" value={selectionMode} onChange={e=>{const mode=e.target.value as 'select'|'free-select';setSelectionMode(mode);setTool(mode);}}><option value="select">Rectangular</option><option value="free-select">Free-form</option></select></div><div className="image-action-grid">{imageActions.map(a=><button key={a.name} className="image-action" title={a.name} disabled={a.disabled} onClick={a.run}><span className="action-glyph">{iconFor(a.icon)}</span><span>{a.name}</span></button>)}</div><div className="tool-options image-options"><label title="Treat Color 2 pixels as transparent when copying/moving"><input type="checkbox" checked={transparentSelection} onChange={e=>setTransparentSelection(e.target.checked)}/> Transparent selection</label><button onClick={selectAll}>Select all</button><button disabled={!selectionActive} onClick={invertSelection}>Invert</button></div></div><label className="group-label">Image</label></section>
 
 
 
@@ -57364,7 +57401,7 @@ export default function App() {
 
 
 
-        <section className="group tools-group"><div className="group-content tools-wrap">{tools.map(t=><button key={t.id} className={`tool-tile ${tool===t.id?'chosen':''}`} title={t.title} onClick={()=>{setTool(t.id);if(t.id==='text')setTab('Text');else setTab('Home')}}><span>{t.icon}</span><small>{t.label}</small></button>)}</div><label className="group-label">Tools</label></section>
+        <section className="group tools-group"><div className="group-content tools-wrap">{tools.map(t=><button key={t.id} className={`tool-tile ${tool===t.id?'chosen':''}`} title={t.title} aria-pressed={tool===t.id} onClick={()=>{setTool(t.id);if(t.id==='text')setTab('Text');else setTab('Home')}}><span className="tool-icon">{iconFor(t.id,t.icon)}</span><small>{t.label}</small></button>)}</div><label className="group-label">Tools</label></section>
 
 
 
