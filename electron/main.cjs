@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require("electron");
 const path = require("node:path");
 const http = require("node:http");
 const fs = require("node:fs");
@@ -143,6 +143,19 @@ ipcMain.handle("desktop:read-file", async (_event, filePath) => {
   const resolved = path.resolve(filePath);
   const data = await fsp.readFile(resolved);
   return { name: path.basename(resolved), data };
+});
+
+ipcMain.handle("desktop:save-file", async (_event, { name, data }) => {
+  if (typeof name !== "string" || !(data instanceof Uint8Array)) {
+    throw new Error("Invalid file data");
+  }
+  const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: path.basename(name),
+    filters: [{ name: "Supported files", extensions: ["png", "jpg", "jpeg", "bmp", "gif", "tiff", "webp", "pdf"] }],
+  });
+  if (canceled || !filePath) return { canceled: true };
+  await fsp.writeFile(filePath, data);
+  return { canceled: false, filePath };
 });
 
 if (!app.requestSingleInstanceLock()) {

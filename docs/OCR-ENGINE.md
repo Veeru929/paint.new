@@ -3,7 +3,7 @@
 Tesseract.js performs OCR in a browser worker. Document pixels are passed to the worker in the browser; there is no remote OCR API. The selected language is English by default, with Hindi, Telugu, Tamil, Spanish, French and German options.
 
 ## Language assets and privacy
-The Tesseract worker script is bundled with the application. Tesseract.js may still retrieve its WASM core and trained language data from its configured asset host when OCR is first used. The image/PDF page itself is not uploaded by this application, but the browser does make asset requests. Offline-first local bundling/caching of language data is future work; disclose this behavior to users and review CSP/network needs before deployment.
+The Tesseract worker script and WASM core are bundled with the application. Tesseract.js retrieves the selected trained language data from its configured asset host the first time that language is used. The image/PDF page itself is not uploaded by this application, but the browser does make an asset request. Offline-first local bundling/caching of language data is future work; disclose this behavior to users and review CSP/network needs before deployment.
 
 ## Current workflow
 - Recognize the active image or PDF page.

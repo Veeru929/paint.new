@@ -1093,6 +1093,7 @@ import { drawShape, strokeStyled, type OutlineStyle, type ShapeTool } from './en
 
 import { clearSelectionPixels, composeImageData, hitSelectionHandle, selectionContainsPoint, makePolygonMask, prepareSelection, resizeSelectionRect, selectionHandleCursor, selectionHandles, type SelectionHandle } from './engine/selection';
 import tesseractWorkerUrl from 'tesseract.js/dist/worker.min.js?url';
+import tesseractCoreUrl from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url';
 
 
 
@@ -6313,7 +6314,7 @@ export default function App() {
 
 
 
-  const pdfRef=useRef<PdfSession|null>(null), pdfHistories=useRef<Map<number,History>>(new Map()), ocrWorker=useRef<any>(null),ocrWorkerLang=useRef('eng'),ocrCancelled=useRef(false);
+  const pdfRef=useRef<PdfSession|null>(null), pdfHistories=useRef<Map<number,History>>(new Map()), ocrWorker=useRef<any>(null),ocrWorkerLang=useRef('eng'),ocrCancelled=useRef(false),sourceFormatRef=useRef('image/png');
 
 
 
@@ -7408,7 +7409,7 @@ export default function App() {
 
 
 
-  const [fileName,setFileName] = useState('Untitled'), [dirty,setDirty] = useState(false), [dims,setDims] = useState({w:900,h:600});
+  const [fileName,setFileName] = useState('Untitled'), [saveName,setSaveName] = useState('image'), [dirty,setDirty] = useState(false), [dims,setDims] = useState({w:900,h:600});
 
 
 
@@ -19420,7 +19421,6 @@ export default function App() {
 
 
 
-    if(ocrDialog&&ocrWords[ocrIndex]){const b=ocrWords[ocrIndex].bbox;ctx.strokeStyle='#e000d5';ctx.lineWidth=2;ctx.setLineDash([4,2]);ctx.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);ctx.setLineDash([]);}
 
 
 
@@ -33346,6 +33346,8 @@ export default function App() {
 
 
   const openFile=(f:File)=>{
+    const extension=(f.name.split('.').pop()||'').toLowerCase();
+    sourceFormatRef.current=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff',pdf:'application/pdf'} as Record<string,string>)[extension]||'image/png';
 
 
 
@@ -35256,7 +35258,9 @@ export default function App() {
 
 
 
-  const savePdf=async(outputName?:string)=>{const s=pdfRef.current,c=canvasRef.current;if(!s||!c)return;try{setPdfBusy(true);const engine=await import('./engine/pdf');const blob=await engine.exportPdf(s,pdfPage,makeSnapshot(c));engine.downloadBlob(blob,outputName||`${s.name}-edited.pdf`);setDirty(false);setMessage('Edited PDF downloaded');}catch(e){alert(e instanceof Error?`PDF export failed: ${e.message}`:'PDF export failed');}finally{setPdfBusy(false);}};
+  const persistBlob=async(blob:Blob,name:string):Promise<string|null|false>=>{const desktop=(window as unknown as {paintDesktop?:{saveFile?:(fileName:string,data:Uint8Array)=>Promise<{canceled:boolean;filePath?:string}>}}).paintDesktop;if(desktop?.saveFile){const result=await desktop.saveFile(name,new Uint8Array(await blob.arrayBuffer()));return result.canceled?false:result.filePath||null;}const {downloadBlobFile}=await import('./engine/exporters');downloadBlobFile(blob,name);return null;};
+  const savedBaseName=(path:string|undefined,fallback:string)=>path?.split(/[\\/]/).pop()?.replace(/\.[^.]+$/,'')||fallback;
+  const savePdf=async(outputName?:string)=>{const s=pdfRef.current,c=canvasRef.current;if(!s||!c)return false;try{setPdfBusy(true);const engine=await import('./engine/pdf');const blob=await engine.exportPdf(s,pdfPage,makeSnapshot(c)),name=outputName||`${s.name}-edited.pdf`,savedPath=await persistBlob(blob,name);if(savedPath===false)return false;setFileName(savedBaseName(savedPath,name.replace(/\.pdf$/i,'')));sourceFormatRef.current='application/pdf';setFormat('application/pdf');setDirty(false);setMessage(savedPath?'PDF saved':'Edited PDF downloaded');return savedPath;}catch(e){alert(e instanceof Error?`PDF export failed: ${e.message}`:'PDF export failed');return false;}finally{setPdfBusy(false);}};
 
 
 
@@ -40444,7 +40448,7 @@ export default function App() {
 
 
 
-  const runOcr=async(language=ocrLanguage)=>{const c=canvasRef.current;if(!c)return;ocrCancelled.current=false;setOcrBusy(true);setOcrProgress(0);setMessage('Preparing local text recognition…');try{let words:OcrWord[]=[];const session=pdfRef.current;if(session){const engine=await import('./engine/pdf');words=await engine.extractPdfText(session,pdfPage);}if(words.length){setMessage(`Extracted ${words.length} native PDF text regions`);}else{if(ocrWorker.current&&ocrWorkerLang.current!==language){await ocrWorker.current.terminate();ocrWorker.current=null;}if(!ocrWorker.current){const ocrEngine=await import('tesseract.js');ocrWorker.current=await ocrEngine.createWorker(language,1,{workerPath:tesseractWorkerUrl,workerBlobURL:false,logger:(m:any)=>{if(m.status==='recognizing text')setOcrProgress(Math.round((m.progress||0)*100));}});ocrWorkerLang.current=language;}if(ocrCancelled.current)return;const {data}=await ocrWorker.current.recognize(c);if(ocrCancelled.current)return;words=(data.words||[]).filter((w:any)=>w.text?.trim()).map((w:any)=>({text:w.text,confidence:w.confidence,bbox:w.bbox}));setMessage(`OCR found ${words.length} word regions`);}if(ocrCancelled.current)return;setOcrWords(words);setOcrIndex(0);setOcrValue(words[0]?.text||'');setOcrDialog(true);}catch(e){if(!ocrCancelled.current)alert(e instanceof Error?`Text recognition failed: ${e.message}`:'Recognition failed. OCR language data may need a network download.');}finally{setOcrBusy(false);setOcrProgress(0);}};
+  const runOcr=async(language=ocrLanguage)=>{const c=canvasRef.current;if(!c)return;ocrCancelled.current=false;setOcrBusy(true);setOcrProgress(0);setMessage('Preparing local text recognition…');try{let words:OcrWord[]=[];const session=pdfRef.current;if(session){const engine=await import('./engine/pdf');words=await engine.extractPdfText(session,pdfPage);}if(words.length){setMessage(`Extracted ${words.length} native PDF text regions`);}else{if(ocrWorker.current&&ocrWorkerLang.current!==language){await ocrWorker.current.terminate();ocrWorker.current=null;}if(!ocrWorker.current){const ocrEngine=await import('tesseract.js');ocrWorker.current=await ocrEngine.createWorker(language,1,{workerPath:tesseractWorkerUrl,corePath:tesseractCoreUrl,workerBlobURL:false,logger:(m:any)=>{if(typeof m.progress==='number')setOcrProgress(Math.round(m.progress*100));if(m.status)setMessage(`OCR: ${m.status}`);}});ocrWorkerLang.current=language;}if(ocrCancelled.current)return;const {data}=await ocrWorker.current.recognize(c);if(ocrCancelled.current)return;words=(data.words||[]).filter((w:any)=>w.text?.trim()).map((w:any)=>({text:w.text,confidence:w.confidence,bbox:w.bbox}));setMessage(`OCR found ${words.length} word regions`);}if(ocrCancelled.current)return;setOcrWords(words);setOcrIndex(0);setOcrValue(words[0]?.text||'');setOcrDialog(true);}catch(e){if(!ocrCancelled.current)alert(e instanceof Error?`Text recognition failed: ${e.message}`:'Recognition failed. OCR language data may need a network download.');}finally{setOcrBusy(false);setOcrProgress(0);}};
 
 
 
@@ -41263,7 +41267,8 @@ export default function App() {
 
 
 
-  const saveAs=async()=>{const c=canvasRef.current;if(!c)return;const base=(fileName==='Untitled'?'image':fileName).replace(/\.(png|jpe?g|webp|bmp|gif|tiff?|pdf)$/i,'');if(format==='application/pdf'&&pdfRef.current){await savePdf(`${base||pdfRef.current.name}.pdf`);setDialog('');return;}const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/bmp':'bmp','image/gif':'gif','image/tiff':'tiff'} as Record<string,string>)[format];if(!ext){alert('Unsupported export format.');return;}try{const {encodeCanvas,downloadBlobFile}=await import('./engine/exporters');const blob=await encodeCanvas(c,format,exportQuality/100);downloadBlobFile(blob,`${base}.${ext}`);setDirty(false);setDialog('');setMessage(`${ext.toUpperCase()} image downloaded`);}catch(e){alert(e instanceof Error?e.message:'Export failed');}};
+  const openSaveDialog=()=>{const current=fileName==='Untitled'?'image':fileName;setSaveName(current);setFormat(fileName==='Untitled'||/^Untitled \d+$/.test(fileName)?'image/png':sourceFormatRef.current);setDialog('save');};
+  const saveAs=async()=>{const c=canvasRef.current;if(!c)return;const base=(saveName.trim()||'image').split(/[\\/]/).pop()!.replace(/\.(png|jpe?g|webp|bmp|gif|tiff?|pdf)$/i,'');if(format==='application/pdf'&&pdfRef.current){const saved=await savePdf(`${base||pdfRef.current.name}.pdf`);if(saved===false)return;setDialog('');return;}const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/bmp':'bmp','image/gif':'gif','image/tiff':'tiff'} as Record<string,string>)[format];if(!ext){alert('Unsupported export format.');return;}try{const name=`${base||'image'}.${ext}`,blob=await (await import('./engine/exporters')).encodeCanvas(c,format,exportQuality/100),savedPath=await persistBlob(blob,name);if(savedPath===false)return;const finalBase=savedBaseName(savedPath,base||'image');setFileName(finalBase);sourceFormatRef.current=format;setDirty(false);setDialog('');setMessage(savedPath?`Saved ${finalBase}.${ext}`:`${ext.toUpperCase()} image downloaded`);}catch(e){alert(e instanceof Error?e.message:'Export failed');}};
 
 
 
@@ -41536,7 +41541,7 @@ export default function App() {
 
 
 
-  const save=()=>{if(!dirty&&fileName!=='Untitled'){setMessage('No changes to save');return;}if(fileName!=='Untitled'){void saveAs();return;}setDialog('save');};
+  const save=()=>openSaveDialog();
 
 
 
@@ -50010,7 +50015,7 @@ export default function App() {
 
 
 
-    else if(e.key==='F12'){e.preventDefault();setDialog('save');}
+    else if(e.key==='F12'){e.preventDefault();openSaveDialog();}
 
 
 
@@ -56311,7 +56316,7 @@ export default function App() {
 
 
 
-    {menu?<div className="file-panel"><div className="file-side"><b>File</b>{[['New','new'],['Open','open'],['Save','save'],['Save as','saveas'],['Print','print'],['Page setup','pagesetup'],['Image properties','properties']].map(([x,k])=><button key={x} onClick={()=>{setMenu(false);if(k==='new'){setNewSize({w:900,h:600});setDialog('new')}if(k==='open')fileRef.current?.click();if(k==='save')save();if(k==='saveas')setDialog('save');if(k==='print')printCanvas();if(k==='pagesetup')openPageSetup();if(k==='properties')openProperties()}}>{x}</button>)}</div><div className="file-info"><strong>Classic Paint Web</strong><p>Local image editing. Files stay in this browser until you export them.</p><small>PDF pages and OCR are available from Open and the Home ribbon. Edited PDF pages are flattened when exported.</small><button onClick={()=>setMenu(false)}>Back to canvas</button></div></div>:<div className="ribbon">
+    {menu?<div className="file-panel"><div className="file-side"><b>File</b>{[['New','new'],['Open','open'],['Save','save'],['Save as','saveas'],['Print','print'],['Page setup','pagesetup'],['Image properties','properties']].map(([x,k])=><button key={x} onClick={()=>{setMenu(false);if(k==='new'){setNewSize({w:900,h:600});setDialog('new')}if(k==='open')fileRef.current?.click();if(k==='save')save();if(k==='saveas')openSaveDialog();if(k==='print')printCanvas();if(k==='pagesetup')openPageSetup();if(k==='properties')openProperties()}}>{x}</button>)}</div><div className="file-info"><strong>Classic Paint Web</strong><p>Local image editing. Files stay in this browser until you export them.</p><small>PDF pages and OCR are available from Open and the Home ribbon. Edited PDF pages are flattened when exported.</small><button onClick={()=>setMenu(false)}>Back to canvas</button></div></div>:<div className="ribbon">
 
 
 
@@ -65868,7 +65873,7 @@ export default function App() {
 
 
 
-        {dialog&&<div className="modal-backdrop"><div className="dialog"><div className="dialog-title">{dialog==='new'?'New':dialog==='save'?'Save As':'About Classic Paint Web'}<button onClick={()=>setDialog('')}>×</button></div>{dialog==='new'?<><p>Create a new image</p><div className="field-row"><label>Width</label><input type="number" min="1" max="8000" value={newSize.w} onChange={e=>setNewSize({...newSize,w:Number(e.target.value)})}/><span> pixels</span></div><div className="field-row"><label>Height</label><input type="number" min="1" max="8000" value={newSize.h} onChange={e=>setNewSize({...newSize,h:Number(e.target.value)})}/><span>pixels</span></div><div className="dialog-actions"><button onClick={()=>setDialog('')}>Cancel</button><button className="primary-action" onClick={createNew}>OK</button></div></>:dialog==='save'?<><div className="field-row"><label>File name</label><input value={fileName} onChange={e=>setFileName(e.target.value)}/></div><div className="field-row"><label>Save as type</label><select value={format} onChange={e=>setFormat(e.target.value)}><option value="image/png">PNG picture (*.png)</option><option value="image/jpeg">JPEG picture (*.jpg)</option><option value="image/bmp">BMP picture (*.bmp)</option><option value="image/gif">GIF picture (*.gif)</option><option value="image/tiff">TIFF picture (*.tiff)</option><option value="image/webp">WebP picture (*.webp)</option>{pdfRef.current&&<option value="application/pdf">PDF document (*.pdf)</option>}</select></div>{['image/jpeg','image/webp'].includes(format)&&<div className="field-row"><label>Quality</label><input type="range" min="10" max="100" value={exportQuality} onChange={e=>setExportQuality(Number(e.target.value))}/><span>{exportQuality}%</span></div>}<div className="dialog-actions"><button onClick={()=>setDialog('')}>Cancel</button><button className="primary-action" onClick={saveAs}>Save</button></div></>:<p>Classic Paint Web — local-first raster editing with direct PDF page editing and OCR. This build is not yet complete Paint parity.</p>}</div></div>}
+        {dialog&&<div className="modal-backdrop"><div className="dialog"><div className="dialog-title">{dialog==='new'?'New':dialog==='save'?'Save image':'About Classic Paint Web'}<button onClick={()=>setDialog('')}>×</button></div>{dialog==='new'?<><p>Create a new image</p><div className="field-row"><label>Width</label><input type="number" min="1" max="8000" value={newSize.w} onChange={e=>setNewSize({...newSize,w:Number(e.target.value)})}/><span> pixels</span></div><div className="field-row"><label>Height</label><input type="number" min="1" max="8000" value={newSize.h} onChange={e=>setNewSize({...newSize,h:Number(e.target.value)})}/><span>pixels</span></div><div className="dialog-actions"><button onClick={()=>setDialog('')}>Cancel</button><button className="primary-action" onClick={createNew}>OK</button></div></>:dialog==='save'?<><div className="field-row"><label>File name</label><input value={saveName} onChange={e=>setSaveName(e.target.value)}/></div><div className="field-row"><label>Save as type</label><select value={format} onChange={e=>setFormat(e.target.value)}><option value="image/png">PNG picture (*.png)</option><option value="image/jpeg">JPEG picture (*.jpg)</option><option value="image/bmp">BMP picture (*.bmp)</option><option value="image/gif">GIF picture (*.gif)</option><option value="image/tiff">TIFF picture (*.tiff)</option><option value="image/webp">WebP picture (*.webp)</option>{pdfRef.current&&<option value="application/pdf">PDF document (*.pdf)</option>}</select></div>{['image/jpeg','image/webp'].includes(format)&&<div className="field-row"><label>Quality</label><input type="range" min="10" max="100" value={exportQuality} onChange={e=>setExportQuality(Number(e.target.value))}/><span>{exportQuality}%</span></div>}<div className="dialog-actions"><button onClick={()=>setDialog('')}>Cancel</button><button className="primary-action" onClick={saveAs}>Save</button></div></>:<p>Classic Paint Web — local-first raster editing with direct PDF page editing and OCR. This build is not yet complete Paint parity.</p>}</div></div>}
 
 
 
