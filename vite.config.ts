@@ -6,7 +6,7 @@ export default defineConfig({
     rollupOptions: { input: { landing: 'index.html', app: 'app.html' } },
     esbuild: { drop: ['console'] } 
   },
-  server: { host: '0.0.0.0', allowedHosts: true },
+  server: { host: '0.0.0.0', allowedHosts: true, watch: { ignored: ['**/release/**', '**/dist/**'] } },
   preview: { host: '0.0.0.0', allowedHosts: true },
   test: { environment: 'jsdom' }
 });
