@@ -17246,7 +17246,7 @@ export default function App() {
 
 
 
-      ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.strokeRect(Math.min(a.start.x,a.last.x)+.5,Math.min(a.start.y,a.last.y)+.5,Math.abs(a.last.x-a.start.x),Math.abs(a.last.y-a.start.y));ctx.setLineDash([]);
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(Math.min(a.start.x,a.last.x)+.5,Math.min(a.start.y,a.last.y)+.5,Math.abs(a.last.x-a.start.x),Math.abs(a.last.y-a.start.y));ctx.setLineDash([]);
 
 
 
@@ -17792,7 +17792,7 @@ export default function App() {
 
 
 
-    if(a?.kind==='free-select'&&a.points?.length){ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(a.points[0].x,a.points[0].y);a.points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(a.start.x,a.start.y);ctx.stroke();ctx.setLineDash([]);}
+    if(a?.kind==='free-select'&&a.points?.length){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(a.points[0].x,a.points[0].y);a.points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(a.start.x,a.start.y);ctx.stroke();ctx.setLineDash([]);}
 
 
 
