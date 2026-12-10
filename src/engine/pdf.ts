@@ -12,10 +12,10 @@ export async function loadPdf(file:File,password?:string):Promise<PdfSession>{
   const source=await pdfjs.getDocument({data:bytes.slice(),password:password||undefined}).promise;
   const sizes:{width:number;height:number}[]=[];
   for(let i=1;i<=source.numPages;i++){const page=await source.getPage(i);const v=page.getViewport({scale:1});sizes.push({width:v.width,height:v.height});page.cleanup();}
-  return {name:file.name.replace(/\.pdf$/i,''),bytes,source,pageCount:source.numPages,edited:new Map(),sizes};
+  return {name:file.name.replace(/\\.pdf$/i,''),bytes,source,pageCount:source.numPages,edited:new Map(),sizes};
 }
 export async function renderPdfPage(session:PdfSession,pageNumber:number,scale=PDF_RENDER_SCALE):Promise<ImageData>{
-  const page=await session.source.getPage(pageNumber);const viewport=page.getViewport({scale});const width=Math.ceil(viewport.width),height=Math.ceil(viewport.height);if(width*height>48_000_000){page.cleanup();throw new Error('This PDF page is larger than the safe 48 megapixel canvas limit.');}
+  const page=await session.source.getPage(pageNumber);let viewport=page.getViewport({scale});let width=Math.ceil(viewport.width),height=Math.ceil(viewport.height);while(width*height>48_000_000){scale*=0.5;viewport=page.getViewport({scale});width=Math.ceil(viewport.width);height=Math.ceil(viewport.height);}
   const target=document.createElement('canvas');target.width=width;target.height=height;
   const ctx=target.getContext('2d',{willReadFrequently:true});if(!ctx)throw new Error('Could not create a PDF page canvas.');
   await page.render({canvasContext:ctx,viewport}).promise;const data=ctx.getImageData(0,0,target.width,target.height);page.cleanup();target.width=target.height=1;return data;
@@ -46,4 +46,6 @@ export async function exportImagePdf(canvas:HTMLCanvasElement,dpi=96):Promise<Bl
   page.drawImage(png,{x:0,y:0,width,height});
   return new Blob([await out.save()],{type:'application/pdf'});
 }
-export function downloadBlob(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+export function downloadBlob(blob:Blob,name:string){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
